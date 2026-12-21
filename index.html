@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ASTRA XI • Black Hole</title>
-<meta name="description" content="Real-time Kerr & Schwarzschild black hole raytracer in a single HTML file: volumetric plasma, Einstein ring, gravitational planet transit, ocean reflections, and procedural audio.">
-<meta property="og:title" content="ASTRA XI • Real-Time Kerr Black Hole">
-<meta property="og:description" content="Single-file WebGL 2 relativistic Kerr & Schwarzschild black hole simulation with volumetric accretion disk, Einstein ring, planet transit, and procedural Web Audio.">
+<title>ASTRA XX • Black Hole</title>
+<meta name="description" content="ASTRA XX - Real-time WebGL 2 Kerr &amp; Schwarzschild black hole raytracer in a single ~350KB HTML file with volumetric 3D plasma, volcanic coastline ocean reflections, and procedural Web Audio.">
 <meta property="og:type" content="website">
+<meta property="og:title" content="ASTRA XX - Real-Time WebGL 2 Kerr Black Hole">
+<meta property="og:description" content="Interactive real-time Kerr &amp; Schwarzschild black hole raytracer in a single ~350KB self-contained HTML file (WebGL 2, zero external libraries).">
 <meta property="og:url" content="https://userpx1.github.io/astra-11/">
 <meta property="og:image" content="https://userpx1.github.io/astra-11/preview.jpg">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ASTRA XI • Real-Time Kerr Black Hole">
-<meta name="twitter:description" content="Single-file WebGL 2 Kerr black hole raytracer with volumetric plasma, Einstein ring, ocean reflections & procedural audio.">
+<meta name="twitter:title" content="ASTRA XX - Real-Time WebGL 2 Kerr Black Hole">
+<meta name="twitter:description" content="Interactive real-time Kerr &amp; Schwarzschild black hole raytracer in a single ~350KB HTML file.">
 <meta name="twitter:image" content="https://userpx1.github.io/astra-11/preview.jpg">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#050404;color:#faf5f0;font:14px "Segoe UI",sans-serif;overflow:hidden}#sky{width:100%;height:100%;position:fixed;inset:0;touch-action:none;cursor:grab}#sky:active{cursor:grabbing}
@@ -125,89 +125,94 @@ body.busy{cursor:progress}body.busy #sky,body.busy #ui *{pointer-events:none!imp
 .edition small{font:600 9px/1 system-ui,sans-serif;letter-spacing:.17em;vertical-align:2px;margin-left:3px}
 @media(max-width:1199px){.edition small{display:none}}
 </style></head><body>
-<canvas id="sky" aria-label="Accretion disk and black hole. Drag to rotate the camera."></canvas>
+<canvas id="sky" aria-label="Black hole and accretion disk. Drag to orbit the camera."></canvas>
 <div id="ui">
-<div class="brand"><svg viewBox="0 0 44 38" aria-hidden="true"><circle cx="22" cy="19" r="13.8"/><ellipse cx="22" cy="19" rx="22" ry="4.1" transform="rotate(-28 22 19)"/><circle cx="35" cy="9" r="2.5" fill="currentColor" stroke="none"/></svg>ASTRA <span class="edition">XI</span><button id="swap" title="Switch between Kerr and Schwarzschild (K)" aria-pressed="true"></button></div>
+<div class="brand"><svg viewBox="0 0 44 38" aria-hidden="true"><circle cx="22" cy="19" r="13.8"/><ellipse cx="22" cy="19" rx="22" ry="4.1" transform="rotate(-28 22 19)"/><circle cx="35" cy="9" r="2.5" fill="currentColor" stroke="none"/></svg>ASTRA <span class="edition">XX</span><button id="swap" title="Switch between Kerr and Schwarzschild (K)" aria-pressed="true"></button></div>
 <div class="top"><span id="fps">— FPS</span><div class="glass">
-<button id="sound" title="Turn on ambient sound (M)" aria-pressed="false"></button><button id="snap" title="Save high-resolution PNG (P)"></button><button id="screen" title="Full screen (F)"></button><button id="hide" title="Hide interface (H)"></button>
+<button id="sound" title="Enable ambient sound (M)" aria-pressed="false"></button><button id="snap" title="Save a high-resolution PNG (P)"></button><button id="screen" title="Full screen (F)"></button><button id="hide" title="Hide controls (H)"></button>
 </div></div>
-<div class="glass view"><button id="camera" title="Camera angles (1–9, G, L)" aria-expanded="false" aria-controls="views"></button></div>
+<div class="glass view"><button id="camera" title="Camera views (1–9, G, L, B, N)" aria-expanded="false" aria-controls="views"></button></div>
 <div class="glass dock">
 <button id="play" title="Pause (Space)"></button><span class="divider"></span>
 <button id="tour" title="Cinematic tour (T)" aria-pressed="false"></button>
-<button id="burst" title="Trigger plasma flare (E)"></button>
+<button id="burst" title="Trigger a plasma flare (E)"></button>
 <button id="auto" title="Auto orbit (O)" aria-pressed="false"></button>
 <button id="reset" title="Reset camera (R)"></button>
-<button id="options" title="Display settings" aria-expanded="false" aria-controls="settings"></button>
+<button id="options" title="Visual settings" aria-expanded="false" aria-controls="settings"></button>
 <button id="help" title="Controls (?)" aria-expanded="false" aria-controls="info"></button>
 </div>
 <div class="reading"><div><small>TILT</small><span id="angle"></span></div><div><small>ZOOM</small><span id="zoom"></span></div></div>
-<div id="hint">Drag to rotate &nbsp; · &nbsp; <b>G</b> for the Einstein ring &nbsp; · &nbsp; <b>V</b> to compare</div>
+<div id="hint">Drag to orbit &nbsp; · &nbsp; <b>B</b> Space &nbsp; · &nbsp; <b>N</b> Nox</div>
 <div id="views" class="panel" hidden></div>
 <div id="settings" class="panel" hidden>
-<h2>Display settings</h2>
+<h2>Visual settings</h2>
+<label>Color palette <select id="tone"><option value="0">Amber</option><option value="1">Silver</option><option value="2">Ice blue</option><option value="3">Ember</option><option value="4">Twilight</option></select></label>
+<label for="fibre" title="Adjust contrast between hot filaments and shadows in the gas.">Filament contrast <output id="v_fibre" for="fibre"></output><input type="range" min="0" max="1" step=".01" value="1" id="fibre"></label>
 <div id="visuals">
 <label for="depth">Plasma depth <output id="v_depth" for="depth"></output><input type="range" min="0" max="1.6" step="0.01" id="depth"></label>
 <label for="deep">Galaxies and dust <output id="v_deep" for="deep"></output><input type="range" min="0" max="1.6" step="0.01" id="deep"></label>
-<button id="compareVisuals"><span id="effectText">Turn both effects off</span><kbd>V</kbd></button>
+<button id="compareVisuals"><span id="effectText">Disable both effects</span><kbd>V</kbd></button>
 </div>
 <div id="holeOptions">
 <label>Black hole model <select id="model"><option value="1">Kerr</option><option value="0">Schwarzschild</option></select></label>
 <label for="chi">Spin <output id="v_chi" for="chi"></output><input type="range" min="-0.998" max="0.998" step="0.001" id="chi" aria-describedby="direction"></label>
 <div id="prespin"><button data-value="-.998">Retrograde</button><button data-value="0">Zero</button><button data-value=".998">Prograde</button></div>
 <div id="direction"></div>
-<div class="holes"><span>Event horizon <output id="outerH"></output></span><span>Inner orbit <output id="innerR"></output></span></div>
+<div class="holes"><span>Horizon <output id="outerH"></output></span><span>ISCO <output id="innerR"></output></span></div>
 </div>
-<label for="rate">Time rate <output id="v_rate"></output><input type="range" id="rate" min=".01" max="4" step=".01"></label>
+<label for="rate">Time scale <output id="v_rate"></output><input type="range" id="rate" min=".01" max="4" step=".01"></label>
 <label for="light">Exposure <output id="v_light"></output><input type="range" id="light" min=".15" max="2.4" step=".05"></label>
-<label for="sensor" title="Bright filament detail, shadow contrast and optical scattering">Cinematic light <output id="v_sensor" for="sensor"></output><input type="range" id="sensor" min="0" max="1" step=".01"></label>
+<label for="sensor" title="Fine detail in highlights, shadow contrast and optical scattering">Cinematic lighting <output id="v_sensor" for="sensor"></output><input type="range" id="sensor" min="0" max="1" step=".01"></label>
 <label for="glow">Bloom <output id="v_glow"></output><input type="range" id="glow" min="0" max="1.5" step=".05"></label>
 <label for="shutter">Motion blur <output id="v_shutter"></output><input type="range" id="shutter" min="0" max="1" step=".01"></label>
 <label for="roll">Camera roll <output id="v_roll"></output><input type="range" id="roll" min="-180" max="180" step=".5"></label>
-<label>Inner flow and flares <input type="checkbox" checked id="activity"></label>
+<label>Inflow and flares <input type="checkbox" checked id="activity"></label>
 <label>Light travel delay <input type="checkbox" checked id="delay"></label>
-<label>Color palette <select id="tone"><option value="0">Amber</option><option value="1">Platinum</option><option value="2">Ice blue</option></select></label>
-<label>Resolution <select id="quality"><option value="0" selected>Automatic</option><option value=".65">Performance</option><option value="1">Native</option><option value="1.4">High</option></select></label>
-<label>Frame rate <select id="cap"><option value="0">Display rate</option><option value="90">90 FPS</option><option value="60">60 FPS</option><option value="30">30 FPS</option></select></label>
+<label>Resolution <select id="quality"><option value="0" selected>Auto</option><option value=".65">Performance</option><option value="1">Native</option><option value="1.4">High</option></select></label>
+<label>Frame rate <select id="cap"><option value="0">Display refresh rate</option><option value="90">90 FPS</option><option value="60">60 FPS</option><option value="30">30 FPS</option></select></label>
 <label id="alt">Horizon height <output id="v_horizon"></output><input type="range" id="horizon" min=".06" max=".6" step=".001"></label>
 <label id="vessel">Survey craft <input id="ship" type="checkbox" checked></label>
-<label>Distant planet <input id="moon" type="checkbox" checked></label>
+<label>Distant planet <input id="moon" type="checkbox"></label>
 </div>
 <div id="info" class="panel" hidden>
 <h2>Controls</h2>
-<div class="row">Orbit <kbd>Left drag</kbd></div>
-<div class="row">Roll the frame <kbd>Right drag</kbd></div>
-<div class="row">Pan the frame <kbd>Shift + drag</kbd></div>
-<div class="row">Zoom <kbd>Wheel</kbd></div>
-<div class="row">Pause / resume time <kbd>Space</kbd></div>
+<div class="row">Orbit camera <kbd>Left drag</kbd></div>
+<div class="row">Roll camera <kbd>Right drag</kbd></div>
+<div class="row">Pan <kbd>Shift + drag</kbd></div>
+<div class="row">Zoom <kbd>Mouse wheel</kbd></div>
+<div class="row">Pause or resume <kbd>Space</kbd></div>
+<div class="row">Nox Valley <kbd>N</kbd></div>
+<div class="row">Black hole only <kbd>B</kbd></div>
 <div class="row">Planet transit <kbd>L</kbd></div>
-<div class="row">Align with the Einstein ring <kbd>G</kbd></div>
-<div class="row">Toggle new effects <kbd>V</kbd></div>
+<div class="row">Align with Einstein ring <kbd>G</kbd></div>
+<div class="row">Toggle both effects <kbd>V</kbd></div>
 <div class="row">Kerr / Schwarzschild <kbd>K</kbd></div>
 <div class="row">Plasma flare <kbd>E</kbd></div>
 <div class="row">Cinematic tour <kbd>T</kbd></div>
 <div class="row">Ambient sound <kbd>M</kbd></div>
 <div class="row">Auto orbit <kbd>O</kbd></div>
-<div class="row">Camera angles <kbd>1 – 9</kbd></div>
-<div class="row">Show / hide interface <kbd>H</kbd></div>
+<div class="row">Camera views <kbd>1 – 9</kbd></div>
+<div class="row">Toggle controls <kbd>H</kbd></div>
 <div class="row">Save frame <kbd>P</kbd></div>
-<p>Press L to watch the planet behind the black hole split into arcs. Pause with Space and fine-tune with the arrow keys. Dragging stops the automatic transit.</p>
-<p>Press G to align with the distant galaxy. Nudge the camera with the arrow keys to watch the ring break into arcs. After changing the spin, press G again to realign.</p>
-<p>Press V to turn off plasma depth and the distant sky together. Press it again to bring back both of your values.</p>
-<p>Drag during the tour to take over the camera. Use two fingers to zoom, pan or roll the frame. Double-tap to bring hidden controls back.</p>
-<p>To watch a flare, pick a camera with 3 or 7, then press E. With light travel delay on, the images of the same event arrive at different moments.</p>
-<p>Press K to compare the models in the same frame. Open display settings to adjust the spin. Positive values follow the disk’s rotation, negative values oppose it. At zero, the Schwarzschild solution takes over.</p>
-<p>The innermost stable circular orbit (ISCO) and event horizon radii are in units of GM/c². Light paths are integrated numerically. Gas motion, storms and scattering are modeled for visual purposes. The deflection of nearby stars is approximated by distance.</p>
+<p>Press N for Nox Valley, B for the black hole alone or 1 for the volcanic coast. Try 7 for a polar view of the spirals and 6 to see the disk edge-on.</p>
+<p>Press L to watch the distant planet split into arcs behind the black hole. Pause with Space and fine-tune the view with the arrow keys. Drag to take control.</p>
+<p>Press G to align with a distant galaxy. Nudge the camera with the arrow keys to see the ring break into arcs. Press G again to realign after changing the spin.</p>
+<p>Adjust Filament contrast in Visual settings to sharpen or soften the gas. Pause with Space to compare palettes on the same frame.</p>
+<p>Press V to turn off plasma depth and the deep sky. Press it again to restore both settings.</p>
+<p>Drag during the tour to take control. Use two fingers to zoom, pan or roll. Double-tap to bring back hidden controls.</p>
+<p>Choose view 3 or 7, then press E to trigger a flare. With light travel delay enabled, light from the same event arrives at different times along different paths.</p>
+<p>Press K to compare both models from the same angle. Adjust spin in Visual settings. Positive values follow the disk’s rotation, negative values oppose it. Zero selects the Schwarzschild model.</p>
+<p>The innermost stable circular orbit (ISCO) and event horizon radii are given in units of GM/c². Light paths are computed numerically. Gas motion, storms and scattering are visual approximations. Deflection of nearby starlight is estimated from distance.</p>
 </div>
 <div id="timeline"></div></div><div id="toast" role="status" hidden></div>
-<div id="warming" role="status" hidden>Preparing Schwarzschild…</div>
-<div id="loading" role="status">ASTRA XI<small>Preparing Kerr light paths…</small></div>
+<div id="warming" role="status" hidden>Loading Schwarzschild…</div>
+<div id="loading" role="status">ASTRA XX<small>Computing Kerr light paths…</small></div>
 <script>
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('sky'), gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
-if(!gl||!gl.getExtension('EXT_color_buffer_float')){document.body.innerText='WebGL 2 with HDR support is required. Turn on hardware acceleration in Edge or Chrome and try again.';return}
-const s={sensor:1,depth:1,deep:1,chi:.9,kerr:true,pitch:4.5,yaw:0,roll:-4,zoom:1.63,x:.016,y:.111,time:2,delay:1,activity:1,burst:-100,azimuth:0,shutter:.56,glow:.66,light:1,rate:.56,moon:1,follow:0,tone:0,ship:1,ground:1,horizon:.265,fade:1};
+if(!gl||!gl.getExtension('EXT_color_buffer_float')){document.body.innerText='WebGL 2 and HDR support are required. Enable graphics acceleration in Edge or Chrome and try again.';return}
+const s={sensor:1,fibre:1,depth:1,deep:1,chi:.9,kerr:true,pitch:5.2,yaw:0,roll:-40,zoom:1.136,x:.021,y:.122,time:2,delay:1,activity:1,burst:-100,azimuth:0,shutter:.56,glow:.66,light:1,rate:.56,moon:0,follow:0,tone:0,ship:1,ground:3,horizon:.315,fade:1};
 const PI=Math.PI,rad=PI/180;
 const head=`#version 300 es
 precision highp float;
@@ -226,12 +231,13 @@ function program(body){
  const p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,shader(gl.FRAGMENT_SHADER,head+body));gl.linkProgram(p);
  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;
 }
-function surface(w,h,format=gl.RGBA16F,data=null,repeat=false){
+function surface(w,h,format=gl.RGBA16F,data=null,repeat=false,mips=false){
  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  for(let key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);
- gl.texImage2D(gl.TEXTURE_2D,0,format,w,h,0,(format===gl.RG32F||format===gl.RG16F)?gl.RG:format===gl.R8?gl.RED:gl.RGBA,(format===gl.RG32F||format===gl.RG16F||format===gl.RGBA32F)?gl.FLOAT:format===gl.RGBA16F?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,data);
+ if(mips)gl.texStorage2D(gl.TEXTURE_2D,1+Math.floor(Math.log2(Math.max(w,h))),format,w,h);
+ else gl.texImage2D(gl.TEXTURE_2D,0,format,w,h,0,(format===gl.RG32F||format===gl.RG16F)?gl.RG:format===gl.R8?gl.RED:gl.RGBA,(format===gl.RG32F||format===gl.RG16F||format===gl.RGBA32F)?gl.FLOAT:format===gl.RGBA16F?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,data);
  const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
  return {w,h,tex,f}
 }
@@ -241,15 +247,38 @@ function locations(p){
  if(!loc){loc=Object.create(null);uniforms.set(p,loc)}
  return loc;
 }
-function pass(p,target,inputs,vars={}){
+const bindings=new WeakMap();
+// The strip pipeline keeps the same textures bound while switching
+// programs. Allocate units by texture identity, including the path
+// maps shared between the material and composite passes.
+let stripUnits=null;
+function pass(p,target,inputs,vars={},band=false){
+ // Uniforms persist per program. A strip changes its origin and
+ // order only. Inputs still have to be rebound across programs.
+
  const loc=locations(p);
  gl.useProgram(p);gl.bindFramebuffer(gl.FRAMEBUFFER,target?.f||null);gl.viewport(0,target?.dy||0,target?.w||canvas.width,target?.h||canvas.height);
  let i=0;
- for(const [key,val] of Object.entries(inputs)){
+ let binding=bindings.get(p);
+ if(!binding){binding=Object.create(null);bindings.set(p,binding)}
+ for(const key in inputs){
+ const val=inputs[key];
  if(!(key in loc))loc[key]=gl.getUniformLocation(p,key);
  if(loc[key]===null)continue;
- gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(val.dim||gl.TEXTURE_2D,val.tex);gl.uniform1i(loc[key],i++);}
- for(const [key,v] of Object.entries(vars)){
+ let unit=stripUnits?.get(val.tex);
+ if(unit===undefined){
+   unit=stripUnits?stripUnits.size:i++;
+   gl.activeTexture(gl.TEXTURE0+unit);
+   gl.bindTexture(val.dim||gl.TEXTURE_2D,val.tex);
+   if(stripUnits)stripUnits.set(val.tex,unit);
+ }
+ if(binding[key]!==unit){gl.uniform1i(loc[key],unit);binding[key]=unit}
+ }
+ if(band){
+   if(loc.bandY)gl.uniform1f(loc.bandY,vars.bandY[0]);
+   if(loc.imageOrder)gl.uniform1f(loc.imageOrder,vars.imageOrder[0]);
+ }else for(const key in vars){
+  const v=vars[key];
   if(!(key in loc))loc[key]=gl.getUniformLocation(p,key);
   if(loc[key]!==null)gl['uniform'+v.length+'fv'](loc[key],v);
  }
@@ -488,15 +517,82 @@ gl.bindTexture(gl.TEXTURE_2D,threadsMap.tex);
 gl.generateMipmap(gl.TEXTURE_2D);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
 
+// Longitudinal features advect through the same plasma as the knots.
+// Bake periodic contours at full precision once. Mipmaps integrate the
+// actual heated cross section, including close pairs, before projection.
+const strands=surface(2048,2048,gl.RGBA8,null,true,true);
+const drawStrands=program(`
+uniform sampler2D rng;
+float field(vec2 p,vec2 count,vec2 seed){
+ vec2 q=p*count;
+ vec2 a=floor(q),t=fract(q);
+ t=t*t*(3.-2.*t);
+ vec2 i=mod(a,count)+seed;
+ vec2 j=mod(a+1.,count)+seed;
+ vec4 c=vec4(texelFetch(rng,ivec2(i)&255,0).r,
+             texelFetch(rng,ivec2(j.x,i.y)&255,0).r,
+             texelFetch(rng,ivec2(i.x,j.y)&255,0).r,
+             texelFetch(rng,ivec2(j)&255,0).r);
+ return mix(mix(c.x,c.y,t.x),mix(c.z,c.w,t.x),t.y)-.5;
+}
+float line(float x,float width){
+ float d=(fract(x)-.5)/width;
+ return exp(-d*d);
+}
+void main(){
+ vec2 p=uv;
+ float billow=field(p,vec2(6.,9.),vec2(17.,18.));
+ float roll=field(p,vec2(11.,14.),vec2(31.,117.));
+ p.y+=.031*billow+.012*roll;
+ float roll2=field(p,vec2(19.,23.),vec2(89.,35.));
+ float eddy=field(p,vec2(44.,41.),vec2(49.,77.));
+ p.y+=.009*roll2+.0037*eddy;
+ p.x+=.024*roll+.013*roll2;
+ float swell=field(p,vec2(7.,44.),vec2(121.,33.));
+ float heat=field(p,vec2(14.,87.),vec2(64.,23.));
+ float dust=field(p,vec2(26.,164.),vec2(121.,178.));
+ float kink=field(p,vec2(79.,112.),vec2(1.,227.));
+ float fuzz=field(p,vec2(156.,254.),vec2(191.,139.));
+ float y=p.y+.0048*swell+.0017*kink+.00068*fuzz;
+ // The leading wall has a narrow white spine and a broader cooling edge.
+ // A second thread emerges from the same bundle and folds back into it.
+ float a=39.*y+.59*swell+.19*heat;
+ float branch=.164+.34*roll2+.22*heat;
+ float u=line(a,.065+.05*heat);
+ float twin=line(a+branch,.037);
+ float veil=line(a-.074,.255);
+ float b=119.*y+.32*heat+.14*dust+.42*roll;
+ float c=234.*y+.61*dust+.29*heat+.12*kink;
+ float fine=line(b,.113)*(.65+.72*heat)+.45*line(c,.15);
+ float knots=smoothstep(-.44,.43,.72*swell+heat+.29*dust);
+ float hot=(.91*u+.52*twin+.22*veil)*(.36+.86*knots)+.66*fine*(.51+.52*veil+.81*dust);
+ float cool=line(a-.369-.09*heat,.18)*(.69-.55*dust)+.3*line(b-.36,.28);
+ frag=vec4(hot,cool,knots,.50+.61*dust+.34*fuzz+.43*heat);
+}`);
+pass(drawStrands,strands,{rng:noise});
+gl.bindTexture(gl.TEXTURE_2D,strands.tex);
+gl.generateMipmap(gl.TEXTURE_2D);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+gl.deleteFramebuffer(strands.f);
+gl.deleteProgram(drawStrands);
+
 // Radiative structure of the gas in azimuth and log radius.
 // Both direct and multiply imaged rays see the same evolving flow.
-const chart=surface(4096,2304,gl.RGBA16F,null,true);
+const chart=surface(4096,2304,gl.RGBA16F,null,true,true);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
 // The long-wave displacement is smooth across hundreds of filaments.
 // Cache it separately, never filtering the actual emitting filaments.
 const deformation=surface(1280,720,gl.RGBA16F,null,true);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+// The pressure and the vertical structure use one orbital chart.
+const fronts=surface(deformation.w,deformation.h,gl.RGBA16F,null,true,true);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+gl.bindFramebuffer(gl.FRAMEBUFFER,deformation.f);
+gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,fronts.tex,0);
+gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);
 const pressurePass=program(`
+layout(location=1) out vec4 spiral;
 uniform float clock;
 uniform sampler2D rng;
 float sq(float x){return x*x;}
@@ -529,15 +625,43 @@ void main(){
  float strain=0.;
  vec2 q=cyclone(vec2(uv.x,l),vec2(6.,1.91),.0074,.36,strain);
  q=cyclone(q,vec2(9.,2.97),.0163,1.73,strain);
+ // A second, tighter circulation pass for the inner shearing layer.
+ // Compress a dark lane, then wind the hotter leading edge around it.
+ float slip=0.;
+ vec2 eddy=cyclone(vec2(q.x+.052*l,q.y),vec2(13.,4.31),.0213,2.41,slip);
+ float inner=exp(-2.3*l*l);
+ q+=vec2(eddy.x-.052*l-q.x,eddy.y-q.y)*(.36+.49*inner);
+ strain+=.67*slip*inner;
  float waveA=6.2831853*(2.*q.x+1.44*q.y)-.185*clock;
  float waveB=6.2831853*(5.*q.x-1.87*q.y)-.223*clock;
  float collision=sq(.5+.5*cos(waveA+.42*sin(waveB)))*sq(.5+.5*cos(waveB));
  float densityWave=.21*cos(waveA)+.16*cos(waveB)+.69*collision;
+ float bow=6.2831853*(4.*q.x+.91*q.y)-.31*clock+1.17*sin(waveB)+strain;
+ float rip=exp(-13.*sq(sin(bow+.17*cos(2.*waveA))));
+ float surf=rip*collision*(.41+inner);
+ densityWave+=.62*surf-.33*exp(-4.*sq(sin(bow-.44)))*inner;
  float weight=smoothstep(-1.45,-.6,l)*(1.-smoothstep(.69,1.52,l));
  vec2 displacement=(q-vec2(uv.x,l)+vec2(.004*cos(waveB),.032*sin(waveA)+.016*sin(waveB)))*weight;
 
  float pressure=weight*(densityWave+.85*strain)-.24*(1.-smoothstep(-.4,.12,l));
- frag=vec4(displacement,pressure,weight*collision);
+ // Logarithmic two-arm wave. Different pattern speeds let filaments
+ // cross the compression zone. All azimuthal harmonics close at 2 pi.
+ float a=6.2831853*uv.x;
+ float crest=2.*a+6.44*l+.59*sin(2.7*l-.071*clock)-.062*clock;
+ float beat=3.*a+11.84*l-.103*clock+.38*sin(a-.073*clock);
+ float fold=crest+.37*sin(beat)+.16*sin(5.*a+8.*l-.21*clock)
+             +.16*sin(waveA)+.42*strain+.15*slip;
+ float gate=weight*smoothstep(-1.09,-.44,l)*(1.-smoothstep(.88,1.46,l));
+ float lead=exp(3.15*(cos(fold)-1.))*gate;
+ float compression=exp(18.*(cos(fold+.34)-1.))*gate;
+ float wake=exp(2.96*(cos(fold-1.46)-1.))*gate;
+ float ridge=lead*(.71+.26*cos(beat)+.26*collision);
+ float corrugation=gate*sin(a+2.73*l-.039*clock+.47*sin(beat));
+ spiral=vec4(ridge,compression,wake,corrugation);
+ displacement.y+=.038*sin(fold)*lead-.022*wake;
+ displacement.x+=.0047*ridge*sin(beat);
+ pressure+=.81*ridge+.65*compression-1.1*wake;
+ frag=vec4(displacement,pressure,weight*(collision+.63*surf)+.24*compression);
 }`);
 // The two seeds and phase of a vortex are constant throughout its
 // cell. Compute them at the same time as the fluid, once per ID.
@@ -559,7 +683,8 @@ void main(){
 }`);
 const weave=program(`
 uniform float clock;
-uniform sampler2D gas,turb,braids,rng,macroFlow;
+uniform sampler2D gas,turb,braids,rng,macroFlow,strands;
+uniform float strandGain;
 const float pi=3.14159265359;
 float sq(float x){return x*x;}
 float strand(float x,float w){float d=abs(fract(x)-.5)*w;return exp(-d*d);}
@@ -623,12 +748,33 @@ void main(){
  vec4 swirls=textureLod(macroFlow,uv,0.);
  p+=swirls.xy;
  float shear=(rate-base)*11.6;
+ // The long part of each strand follows the large vortex field.
+ // Keep the rolling substructure in the smaller, independent eddies.
+ vec2 lane=vec2(p.x-.06*l,(l+.71*swirls.y)*.381+.303);
+ vec4 sp1=textureLod(strands,lane-vec2(shear*(fract(t+.5)-.5),0.),.18);
+ vec4 sp2=textureLod(strands,lane-vec2(shear*(fract(t)-.5)+.367,.424),.18);
+ vec4 thread=mix(sp1,sp2,sq(sin(pi*fract(t))));
  vec4 a=bundle(p,fract(t+.5)-.5,0.,shear);
  vec4 b=bundle(p,fract(t)-.5,1.,shear);
  vec4 flow=mix(a,b,sq(sin(pi*fract(t))));
+ // Redistribute the existing energy between the core, penumbra
+ // and sheltered side. These channels also feed 3D self-shadowing.
+ vec4 originalFlow=flow;
+ float powerLine=(.14+4.27*thread.r)*exp(-.91*thread.g);
+ flow.r=mix(flow.r,.19+.32*thread.b,.44)*powerLine;
+ flow.b=mix(flow.b,.14+1.17*thread.r+.18*thread.a,.62);
+ flow.g*=.74+.87*thread.g;
+ flow.a=mix(flow.a,.052+.83*thread.r,.54);
+ flow=mix(originalFlow,flow,strandGain);
  float pressure=swirls.z;
  flow.r*=exp(pressure);
  flow.g*=exp(.38*pressure-.44*swirls.w);
+ // Hot fronts and cool material share the displaced coordinates.
+ float compression=smoothstep(.13,1.04,swirls.w)*smoothstep(-.16,.34,pressure);
+ float cold=smoothstep(.31,1.31,flow.g)*smoothstep(.18,.71,flow.b);
+ flow.r*=exp(.62*compression-.46*cold);
+ flow.a+=.56*compression*(.19+flow.b);
+ flow.g*=1.+.73*cold;
  flow.b*=1.+.57*swirls.w;
  frag=flow;
 }`);
@@ -662,18 +808,19 @@ void main(){
  }
  frag=vec4(flux,open)*.125;
 }`);
-let chartTime=NaN;
+let chartTime=NaN,chartGain=NaN;
 function updateGas(t){
- if(t===chartTime)return;
+ if(t===chartTime&&chartGain===s.fibre)return;
  gl.disable(gl.BLEND);
  pass(pressurePass,deformation,{rng:noise},{clock:[t]});
+ gl.bindTexture(gl.TEXTURE_2D,fronts.tex);gl.generateMipmap(gl.TEXTURE_2D);
  pass(seedPass,phases,{rng:noise},{clock:[t]});
- pass(weave,chart,{macroFlow:deformation,gas:atlas,turb:plasma,braids:threadsMap,rng:phases},{clock:[t]});
+ pass(weave,chart,{strands,macroFlow:deformation,gas:atlas,turb:plasma,braids:threadsMap,rng:phases},{clock:[t],strandGain:[s.fibre]});
  gl.bindTexture(gl.TEXTURE_2D,chart.tex);
  gl.generateMipmap(gl.TEXTURE_2D);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ if(Number.isNaN(chartTime))gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
  pass(diffuse,lighting,{field:chart});
- chartTime=t;
+ chartTime=t;chartGain=s.fibre;
 }
 // G=c=1. One screen unit = 3 sqrt(3) M. Positive spin is along
 // the disc angular momentum. Keep the camera origin at the mass centre.
@@ -687,7 +834,7 @@ function holePhysics(chi){
  const R=3+z2-Math.sign(chi)*Math.sqrt((3-z1)*(3+z1+2*z2));
  const H=1+Math.sqrt(x);
  const E=Math.sqrt(1-2/(3*R)),L=2/Math.sqrt(27)*(1+2*Math.sqrt(3*R-2));
- return {R,H,hole:[chi*M,R*M,H*M,chi],constants:[E,L*M,228]};
+ return {R,H,hole:[chi*M,R*M,H*M,chi],constants:[E,L*M,416]};
 }
 // The boundary is the double root of the radial potential. Solve for
 // its spherical orbit along each radial direction, once per view.
@@ -700,16 +847,49 @@ function criticalCurve(chi,latitude){
  lastSpin=chi;lastElevation=elevation;
  const a=Math.abs(chi),a2=a*a,c=Math.cos(elevation),sin2=1-c*c;
  const begin=2*(1+Math.cos(2/3*Math.acos(-a))),end=2*(1+Math.cos(2/3*Math.acos(a)));
+ // Predict the next root from its neighbours, then certify its cell
+ // on the original 32-step bisection grid. The last midpoint is the
+ // odd endpoint. Fall back near a boundary or a poorly conditioned pole.
+ const dx=(end-begin)/4294967296;
+ let prev=0,older=0;
  for(let j=0;j<Ncrit;j++){
    const q=(j*2/(Ncrit-1)-1)*c*Math.sign(chi);
    let lo=begin,hi=end,b=0,r=0;
-   for(let i=0;i<32;i++){
+   let solved=false;
+   if(j>=2 && a>.02 && a<.9999){
+     r=2*prev-older;
+     for(let n=0;n<2;n++){
+       const l=(r*r*(r-3)+a2*(r+1))/(a*(1-r));
+       const K=4*r*r*(r*r-2*r+a2)/((r-1)*(r-1));
+       b=Math.sqrt(K+2*a*l-a2+a2*sin2);
+       const dl=-2*((r-1)**3+1-a2)/(a*(r-1)*(r-1));
+       r-=(l-q*b)/(dl*(1+q*a*(r+1)/((r-1)*b)));
+     }
+     const cell=Math.floor((r-begin)/dx);
+     if(cell>=0&&cell<4294967296){
+       const left=begin+dx*cell,right=begin+dx*(cell+1);
+       const residual=x=>{
+         const L=(x*x*(x-3)+a2*(x+1))/(a*(1-x));
+         const K=4*x*x*(x*x-2*x+a2)/((x-1)*(x-1));
+         return L-q*Math.sqrt(K+2*a*L-a2+a2*sin2);
+       };
+       if(residual(left)>1e-12 && residual(right)<-1e-12){
+         r=cell%2?left:right;
+         const l=(r*r*(r-3)+a2*(r+1))/(a*(1-r));
+         const K=4*r*r*(r*r-2*r+a2)/((r-1)*(r-1));
+         b=Math.sqrt(K+2*a*l-a2+a2*sin2);
+         solved=true;
+       }
+     }
+   }
+   if(!solved)for(let i=0;i<32;i++){
      r=(lo+hi)*.5;
      const l=(r*r*(r-3)+a2*(r+1))/(a*(1-r));
      const K=4*r*r*(r*r-2*r+a2)/((r-1)*(r-1));
      b=Math.sqrt(K+2*a*l-a2+a2*sin2);
      if(l>q*b)lo=r;else hi=r;
    }
+   older=prev;prev=r;
    criticalData[2*j]=M*b;criticalData[2*j+1]=M*r;
  }
  gl.bindTexture(gl.TEXTURE_2D,rimMap.tex);
@@ -768,7 +948,7 @@ float gaussian(float x){return exp(-x*x);}
 const densityPass=program(fluidGrid+`
 uniform highp sampler3D cells;
 uniform vec3 phase;
-uniform sampler2D volume;
+uniform sampler2D volume,fronts;
 vec4 clouds(vec3 q){return textureLod(cells,q,0.)-.5;}
 vec4 field(vec3 q,float age,float id){
  float rate=exp(-1.5*q.y);
@@ -803,6 +983,10 @@ vec4 field(vec3 q,float age,float id){
 void main(){
  vec3 q=voxel();
  float l=q.y,h=q.z;
+ // A raised crest has an illuminated cap and a denser, trailing wall.
+ vec4 wave=textureLod(fronts,vec2(q.x,(l+1.735)/3.36),1.48);
+ float lift=.012*wave.w*(.28+wave.x)+.006*(wave.y-wave.z);
+ q.z=(h-lift)/(1.+.45*wave.x-.14*wave.z);
  float t=phase.x/11.55;
  vec4 f=mix(field(q,fract(t+.5)-.5,0.),field(q,fract(t)-.5,1.),sq(sin(3.14159265*t)));
  float r=1.27*exp(l);
@@ -823,7 +1007,7 @@ void main(){
  float arch=.5+.5*sin(rise+.61*cos(3.427*l+.66*side));
  float high=.024+.029*arch+.041*roll.x+.021*braid.y;
  float tube=l-.532-.124*sin(31.4159265*az+.4*side+.081*phase.x)-.201*roll.y-.053*braid.z;
- float dr=abs(h)-high+.013*f.w;
+ float dr=abs(h-lift)-high+.013*f.w-.017*wave.x;
  float d=length(vec2(dr,.132*tube));
  float skin=gaussian((d-.014)/.0072);
  float insulated=gaussian(d/.014);
@@ -834,6 +1018,10 @@ void main(){
  float filaments=(.57*skin+1.37*spire)*gate;
  rho+=min(2.2,activity)*(1.37*insulated*gate+.61*filaments);
  emission=emission*(1.-.81*insulated)+(1.24+3.59*f.z)*filaments*(.68+min(2.2,activity));
+ float cap=gaussian((abs(h-lift)-.046-.023*wave.x-.009*f.w)/.014);
+ float seam=wave.y*cap*(.45+.94*f.z);
+ rho=rho*exp(.44*wave.x-.56*wave.z)+seam*.74;
+ emission=emission*(1.+.38*wave.y-.36*wave.z)+seam*(1.47+sheet.r);
  frag=vec4(rho*(.26*inner+outer)*falloff,min(emission,12.)*(inner*.84+outer*1.08),f.w,f.z);
 }`);
 const lightPass=program(fluidGrid+`
@@ -850,26 +1038,39 @@ void main(){
  vec4 center=texelFetch(vapor,ivec2(gl_FragCoord.xy),0);
  // March towards the incandescent inner annuli through the SAME density.
  // Larger steps farther from the receiving voxel soften the penumbra.
- float tau=0.,d=0.,ds=.015;
+ float tau=0.,sideTau=0.,d=0.,ds=.015;
+ float face=sign(q.z);
+ float local=0.;
  for(int i=0;i<int(steps);++i){
   float t=d+ds*.5;
   vec3 a=vec3(q.x-.032*t,q.y-t,q.z*(1.-.63*t));
   tau+=extinction(a)*ds;
+  // A second beam arrives from the exposed surface. Use its local
+  // optical depth to let only the lit edges bleed into the shadows.
+  if(i<5){
+    vec3 above=q+vec3(.009*t,-.21*t,face*.19*t);
+    float dt=extinction(above)*ds;
+    sideTau+=dt;
+    local+=exp(-5.1*sideTau)*dt;
+  }
   ds*=1.48;d+=ds;
  }
- float visible=exp(-4.94*tau);
+ float direct=exp(-5.56*tau),sky=exp(-7.2*sideTau);
+ float visible=direct*(.64+.36*sky)+.19*sky*(1.-direct);
+ center.g*=.86+.16*sky+1.78*local;
  frag=vec4(center.r,center.g,visible,center.b+.32*center.a);
 }`);
-let gasGridTime,gasGridSpin;
+let gasGridTime,gasGridSpin,gasGridGain;
 function buildGasGrid(t,phys){
- if(!s.depth || (t===gasGridTime&&gasGridSpin===phys.hole[0]))return;
+ if(!s.depth || (t===gasGridTime&&gasGridGain===s.fibre&&gasGridSpin===phys.hole[0]))return;
  gl.disable(gl.BLEND);
- pass(densityPass,vapor,{cells,volume:chart},{phase:[t,phys.hole[0],phys.hole[1]]});
+ pass(densityPass,vapor,{cells,volume:chart,fronts},{phase:[t,phys.hole[0],phys.hole[1]]});
  pass(lightPass,illuminated,{vapor},{steps:[8]});
- gasGridTime=t;gasGridSpin=phys.hole[0];
+ gasGridTime=t;gasGridGain=s.fibre;gasGridSpin=phys.hole[0];
 }
 const sceneClassic=()=>(`
-uniform sampler2D lut,gas,whorl,crust,turb,braids,volume,bounce,returns;
+uniform float strandGain;
+uniform sampler2D strands,lut,gas,whorl,crust,turb,braids,volume,bounce,returns;
 uniform vec4 cam,frame;
 uniform vec3 spin;
 uniform vec4 events,counts,batch;
@@ -937,12 +1138,14 @@ float retardation(float path,float r);
 vec3 thermal(float T);
 vec4 nearGas=vec4(0.,0.,0.,1.),farGas=vec4(0.,0.,0.,1.);
 uniform float bandY;
-float stratum,oblique;
+float stratum,oblique,shiftBin,gasResponse;
 float filament=0.;
 void beginGas(float radius){
  // For resolved columns retain a consistent sequence during a drag.
  oblique=smoothstep(1.02,1.67,radius)*smoothstep(.017,.089,abs(sin(cam.x)));
  stratum=fract(52.982*fract(dot(gl_FragCoord.xy+vec2(0.,bandY),vec2(.06711056,.00583715)))+effects.w);
+ shiftBin=.5+.088*(stratum-.5)*(1.-smoothstep(180.,870.,cam.w));
+ gasResponse=.23+.77*smoothstep(.018,.102,abs(sin(cam.x)));
 }
 vec4 cloudAt(float az,float l,float h){
  float z=clamp(h*125.+15.5,0.,30.99999);
@@ -959,7 +1162,7 @@ void integrateGas(vec4 a,vec4 b,vec4 mid,vec2 start,vec2 change,float dt,int ord
  // Choose a fixed angular spacing across *all* of those intervals,
  // otherwise a small camera motion sweeps bands through the plasma.
  float bins=orbitStep*(32.*effects.z);
- float shiftBin=.5+.088*(stratum-.5)*(1.-smoothstep(180.,870.,cam.w));
+
  float firstBin=ceil(interval*bins-shiftBin);
  float endBin=ceil((interval+1.)*bins-shiftBin);
  float stepM=dt/bins;
@@ -1005,7 +1208,7 @@ void integrateGas(vec4 a,vec4 b,vec4 mid,vec2 start,vec2 change,float dt,int ord
    float bandwidth=1.-smoothstep(.022,.114,stepM/pt.x);
    hot*=mix(.72,.21+1.34*line+1.88*thread+.86*fine,bandwidth)*(.54+2.92*abs(air.w));
    float glow=hot/(1.+.065*hot);
-   glow*=.23+.77*smoothstep(.018,.102,abs(sin(cam.x)));
+   glow*=gasResponse;
    float T=clamp(1280.-454.*l+1040.*air.z+351.*f.y+532.*sqrt(glow),1200.,5080.);
    vec3 source=thermal(shift*T)*intensity*(.74*glow+.009*air.z);
    // Single scatter off the backlit edge. The incident beam is
@@ -1064,8 +1267,34 @@ vec3 foreground(vec3 scene,float elevation,float radius){
  gasRay.rgb*=mix(1.,.16+1.33*coherence,side);
  return transmit(gasRay,scene);
 }
+// Both models use the same visibility for the rear disc, the
+// critical curve and its higher-order echoes. x = return visibility,
+// y = tapered emission at the tip of the fold inside the shadow.
+vec2 crossingVisibility(float ym, float sn, float dx, float d){
+ // Treat overlapping return images as a single background source.
+ // Project the foreground gas column in disc coordinates. At a
+ // grazing view its opening is symmetric, then widens on the near
+ // side as the observer rises above or below the plane.
+ float elevation=abs(sn);
+ float height=.050+.265*tanh(elevation*4.4);
+ float sideBlend=smoothstep(.0,.065,elevation);
+ float across=ym/height;
+ // The approaching limb is bright enough to bleed through its
+ // foreground gas. Leave the receding limb and polar views intact.
+ float node=smoothstep(.24,.62,dx)*(1.-smoothstep(.35,.64,elevation));
+ float openFar=smoothstep(mix(1.4,.82,sideBlend),1.91,across);
+ float openNear=smoothstep(mix(1.4,2.48,sideBlend),mix(1.91,3.72,sideBlend),-across);
+ float clearPath=1.-node*(1.-openFar-openNear);
+ // Only taper the narrow, stretched ends of the far photosphere.
+ // Keep the direct near-side flow, including the zero-pitch limit.
+ float fold=node*sideBlend*smoothstep(-.39,-.02,across);
+ float tip=1.-fold*(1.-smoothstep(-.067,.022,d))*smoothstep(-.27,-.125,d);
+ return vec2(clearPath,tip);
+}
+
 #ifndef AIR_PASS
 uniform sampler2D transport;
+uniform float starCount;
 // The stellar populations and intervening dust share a fixed celestial frame.
 // The area of a subpixel star is preserved across viewing distances.
 vec3 stars(vec2 p,float scale,float limit,float px,float cosLat){
@@ -1318,16 +1547,35 @@ vec3 sky(vec2 dir,float residual,float b){
  float field=min(2.9,band.a);
  vec3 cold=vec3(.00013,.000241,.00051);
  vec3 light=cold+band.rgb*.68+echo.rgb*.21;
- vec3 pin=stars(p,311.,.946,px,cs)*1.52+stars(p,687.,.842,px,cs)*.82;
- pin+=stars(p,1753.,.697,px,cs)*(.27+.38*echo.a);
- pin*=mix(.38,1.,smoothstep(.015,.077,abs(beta)))*smoothstep(1.32,1.73,b);
- vec3 specks=stars(local,234.,.948,minPx,tilt)*1.94+stars(local,577.,.862,minPx,tilt)*1.37;
- specks+=stars(local,1146.,.74,minPx,tilt)*(.54+.77*field)+stars(local,143.,.96,minPx,tilt)*2.31;
- specks+=stars(local,2391.,.52,minPx,tilt)*(.24+3.22*field);
- specks+=stars(local,4352.,.32,minPx,tilt)*(.12+2.24*field);
+ vec3 pin=vec3(0.),specks=vec3(0.);
+ // Both observer and source grids share one stellar kernel.
+ for(int i=0;i<int(starCount);i++){
+   vec3 spec=i==0?vec3(311.,.946,1.52):i==1?vec3(687.,.842,.82):
+     i==2?vec3(1753.,.697,.27+.38*echo.a):i==3?vec3(234.,.948,1.94):
+     i==4?vec3(577.,.862,1.37):i==5?vec3(1146.,.74,.54+.77*field):
+     i==6?vec3(143.,.96,2.31):i==7?vec3(2391.,.52,.24+3.22*field):vec3(4352.,.32,.12+2.24*field);
+   vec3 flux=stars(i<3?p:local,spec.x,spec.y,i<3?px:minPx,i<3?cs:tilt)*spec.z;
+   if(i<3)pin+=flux;else specks+=flux;
+ }
+ pin*=mix(.38,1.,smoothstep(.015,.077,abs(beta)))*smoothstep(1.061,1.43,b);
  specks*=smoothstep(.019,.08,abs(closeAngle));
  vec3 radiance=light+pin*.82+specks*(.80+.21*field);
- return deepField(radiance,dir,b,px,minPx,v)*smoothstep(1.08,1.58,b);
+ // Use the same distant stars for every order. The elliptic
+ // footprint follows the local ray Jacobian, including image flips.
+ vec3 ux=dFdx(v),uy=dFdy(v);
+ float gap=b-1.;
+ float visibility=smoothstep(.006,.081,gap)*(1.-smoothstep(.021,.127,max(length(ux),length(uy))));
+ vec3 folded=vec3(0.);
+ if(visibility>0.&&effects.y>0.){
+   vec3 pole=normalize(vec3(.39,-.24,.91));
+   vec3 east=normalize(cross(pole,vec3(0.,1.,0.)));
+   vec3 north=cross(pole,east);
+   float facing=dot(v,pole);
+   float salt=facing>0.?14.71:17.91;
+   folded=resolvedStars(v,ux,uy,pole,east,north,42.,salt);
+   folded*=smoothstep(.18,.52,abs(facing))*.78*effects.y;
+ }
+ return folded*visibility+deepField(radiance,dir,b,px,minPx,v)*smoothstep(1.006,1.46,b);
 }
 vec4 world(vec2 xy,float b){
  // Preserve the close tracked framing on the observer's side. Blend
@@ -1457,6 +1705,7 @@ vec2 parcel(float az,float l,float h){
  // Advect the current density cache back to the local emission phase.
  return vec2(az+lag*.0123*exp(-1.5*l)+.009*h,(l+1.735+.077*h)/3.36);
 }
+uniform sampler2D fronts;
 float illumination(vec4 flux,float h){
  float x=abs(h);
  return mix(mix(flux.r,flux.g,smoothstep(0.,.53,x)),flux.b,smoothstep(.53,1.23,x));
@@ -1468,7 +1717,8 @@ vec3 photosphere(vec3 old,float az,float l,float lod,float g,float source,float 
  vec4 f=textureLod(volume,p,lod);
  vec4 env=textureLod(bounce,p,0.);
  float light=illumination(env,.31);
- float density=f.g;
+ vec4 wave=textureLod(fronts,p,lod+1.34);
+ float density=f.g*(1.+.44*wave.x-.36*wave.b);
  float tr=exp(-.42*density);
  float rim=f.a*(.15+.85*f.b);
  float bright=.33+.67*f.r+.55*f.b;
@@ -1476,7 +1726,21 @@ vec3 photosphere(vec3 old,float az,float l,float lod,float g,float source,float 
  float reflection=(1.-tr)*light*(.017+.174*rim)*source;
  vec3 ember=thermal(g*(temp+265.*sqrt(f.r)));
  vec3 soft=thermal(g*(temp*.86+173.*rim));
- return old*(.21+tr*bright)+emission*ember+soft*reflection;
+ // Adjacent knots illuminate the optically thick edge of a cold stream.
+ float bank=smoothstep(.14,1.33,density)*smoothstep(.12,.74,f.b);
+ float glaze=bank*light*rim*source/(1.+density);
+ float occult=exp(-.77*bank*min(density,2.6)*effects.x);
+ float shock=wave.y*(.34+.59*f.b+.21*rim);
+ float contrast=exp(1.19*wave.x+.75*wave.y-1.54*wave.z);
+ vec3 face=old*(.21+tr*bright)*occult+emission*ember+soft*(reflection+.36*glaze*effects.x);
+ vec3 edge=thermal(g*(temp+531.+293.*shock))*source*shock*(.18+.38*light)*tr;
+ // A crest carries heat through the gas instead of whitening the
+ // entire volume when it passes in front of another bright knot.
+ float channel=clamp(f.b*.67+f.a*.34,0.,1.);
+ float clear=exp(-.35*f.g);
+ vec3 luminous=face*contrast+edge;
+ float exposure=dot(luminous,vec3(.27,.62,.11));
+ return luminous*mix(1.,mix(.84+.56*channel,.51+.91*channel+.14*clear,smoothstep(.27,4.,exposure)),strandGain);
 }
 // A source is a world-space event. Images of any order evaluate the
 // same event at their own emission time, including when seeking or paused.
@@ -1511,8 +1775,9 @@ float heating(vec4 x,float r,float h){
  return x.z*(.74*kernel+skirt+.259*wave+1.51*loop+.81*stream);
 }
 float radiateAt(float a,float r,float h,float t){
- float x=heating(ignition(a,t,0.),r,h);
- if(abs(t-events.z)<4.)x+=heating(ignition(a,t,1.),r,h);
+ float x=0.;
+ int n=abs(t-events.z)<4.?int(batch.x):1;
+ for(int i=0;i<n;i++)x+=heating(ignition(a,t,float(i)),r,h);
  return x*events.y;
 }
 // Inward drifting parcels. A falling head gains orbital phase faster
@@ -1570,7 +1835,10 @@ vec3 transient(float inv,float az,float theta,float lod,float weight){
  vec3 flash=thermal(g*(2620.+2460.*sqrt(flare)+274.*cloud.r));
  vec3 fallingLight=ember*falling*(.22+.71*clump)*6.2*red*(1.+2.12*gauss((r-.778)/.173));
  vec3 flashLight=flash*flare*(.16+.97*clump)*9.76;
- return (fallingLight+flashLight)*boost*weight;
+ // Cool the infalling filaments along the same gravitational shift.
+ float escape=smoothstep((2.*massBH),max((2.*massBH)+.06,isco),r);
+ vec3 cooling=mix(vec3(.62,.079,.016),vec3(1.),sqrt(escape));
+ return (fallingLight*cooling+flashLight)*boost*weight;
 }
 // Continuous Kepler shear in two overlapping time intervals. Each bank
 // coasts at the local rate dphi/dt ~ r^-1.5, then renews at zero weight.
@@ -1603,17 +1871,24 @@ vec4 skin(vec4 underneath,vec2 dir,float col,float theta,float sn,float cs,float
  float farSide=smoothstep(-.06,.23,facing);
  float pole=smoothstep(.17,.57,abs(sn));
  float outer=mix(1.-farSide,.52,pole);
- float show=smoothstep(.001,.028,abs(sn));
- if(side<0.)show*=smoothstep(.002,.047,abs(sn));
+ // The emitting surface remains visible when image orders exchange.
+ // Only the intervening, near-side crossing disappears at zero pitch.
+ float show=mix(smoothstep(.0001,.031,abs(sn)),1.,smoothstep(.0,.13,facing));
  if(show<=0.)return underneath;
  // Estimate a pixel's footprint on the sloping hot sheet. Integrate
  // unresolved folds before they displace a second, finer texture.
- float foldScale=1.-smoothstep(.095,.225,abs(sn));
+ float foldScale=1.-smoothstep(.096,.302,abs(sn));
  float beam=log2(1.+1350./(cam.w*max(.18,amp)));
  float arcAA=foldScale*smoothstep(-.082,.115,facing)*max(0.,min(5.6,beam)-lod);
  float junction=foldScale*(1.-smoothstep(.05,.29,abs(facing)));
- lod+=arcAA*.432+junction*min(.97,.28*beam);
- float sideOn=(1.-smoothstep(.032,.215,abs(sn)))*smoothstep(-.052,.22,facing)*show;
+ // Broad relief needs angular prefiltering to keep the fold stable.
+ // Its projection can stretch one axis over dozens of pixels while
+ // the other is compressed. Do not reuse that full blur for the yarn.
+ float join=arcAA*.432+junction*min(.97,.28*beam);
+ float resolved=smoothstep(105.,485.,cam.w*max(.55,impact));
+ float grazingDetail=resolved*(.54+.46*smoothstep(1.32,2.25,impact))*foldScale*(1.-smoothstep(.14,.51,abs(facing)));
+ lod+=join*(1.-.19*grazingDetail);
+ float sideOn=sq(1.-smoothstep(.032,.375,abs(sn)))*smoothstep(-.052,.22,facing)*show;
  sideOn*=mix(.64,1.,min(1.,effects.x));
  for(int i=0;i<int(counts.x);i++){
   float j=float(6-i);
@@ -1657,18 +1932,22 @@ vec4 skin(vec4 underneath,vec2 dir,float col,float theta,float sn,float cs,float
   emissionTime(layerRay);
   float h=alt/.074;
 
+  // Outside the inner, foreshortened image the broad wind and the
+  // thin mantle overlap. Retain the mantle at its own resolution.
+  float mantleDetail=grazingDetail*smoothstep(.05,.62,l);
+  float mantleLod=max(.0,lod-.35*join*mantleDetail);
   vec2 locus=vec2(az-stamp*.005+.061*l+.12*j,.139*l+.133*j);
-  vec4 roll=textureLod(turb,locus,lod+2.67);
-  vec4 wave=textureLod(whorl,vec2(2.*locus.x+.084*roll.a,locus.y*2.+.043*roll.g),lod+1.73);
+  vec4 roll=textureLod(turb,locus,mantleLod+2.67);
+  vec4 wave=textureLod(whorl,vec2(2.*locus.x+.084*roll.a,locus.y*2.+.043*roll.g),mantleLod+1.73);
   float bow=.11*(roll.a-.5)+.061*(wave.g-.5)+.037*(wave.r-.5);
-  vec4 fiber=windField(az+.021*(wave.a-.5),l+bow,alt,j,lod+.56);
+  vec4 fiber=windField(az+.021*(wave.a-.5),l+bow,alt,j,mantleLod+.56);
   float channel=1.-smoothstep(.08,.54,fiber.b-.39*(roll.r-.58));
   float focus=gauss((h-.35-.53*(fiber.a-.35)-.36*(roll.g-.5))/.45);
   float dense=exp(3.48*(fiber.r-.58)+1.53*(roll.r-.43)+1.46*(fiber.a-.53));
   float attenuation=mix(.49,1.05,outer)*(1.-.56*pole);
   float optical=strength*attenuation*dense*(.028+.117*focus+.146*channel)*(1.-.52*h);
   vec2 uvw=parcel(az,l+bow*.65,h);
-  vec4 cloth=textureLod(volume,uvw,lod+.17);
+  vec4 cloth=textureLod(volume,uvw,mantleLod+.17);
   vec4 flux=textureLod(bounce,uvw,0.);
   float incoming=illumination(flux,h);
   float dust=cloth.g*gauss((h-.44)/.5);
@@ -1697,10 +1976,17 @@ vec4 skin(vec4 underneath,vec2 dir,float col,float theta,float sn,float cs,float
    float burst=flare*(.44+1.41*seam+.41*cloth.r+.38*rim);
    emit+=thermal(g*(2790.+1750.*sqrt(flare)))*burst*bright*11.4;
   }
+  // Follow the clumpy cooling layer at each height, before integrating
+  // the light in optical depth. A backlit rim traces the hot side.
+  float shield=smoothstep(.22,1.08,dust)*(.31+.69*channel)*effects.x;
+  float fringe=cloth.a*cloth.b*incoming*focus;
+  emit=emit*exp(-shield*.74)+thermal(g*spectral)*bright*(.31*fringe*effects.x);
+  optical*=1.+.45*shield;
     // A torus seen almost on edge has a large image of a very small
   // longitude range. Follow its raised, orbiting ridges at the actual
   // off-plane crossing, including the returning image below the disc.
   if(foreshortened>.001){
+    float threadLod=max(.0,lod-.28*join*grazingDetail);
     float handed=side*sign(sn);
     float lane=az-.013*stamp+.071*l;
     float lift=alt*handed;
@@ -1713,7 +1999,7 @@ vec4 skin(vec4 underneath,vec2 dir,float col,float theta,float sn,float cs,float
     float bent=l+.069*puffs.r+.035*shear.r+.019*shear.a+.40*lift;
     vec2 point=parcel(az+.011*puffs.a+.16*lift,bent,0.);
     vec4 hotGas=textureLod(volume,point,lod+1.02);
-    vec4 yarn=textureLod(braids,vec2(5.*lane+.054*shear.g,bent*.74+lift),lod+.71);
+    vec4 yarn=textureLod(braids,vec2(5.*lane+.054*shear.g,bent*.74+lift),threadLod+.61);
     float cloud=exp(2.55*puffs.r+2.74*shear.r+1.32*(yarn.r-.53));
     float density=3.01*foreshortened*min(2.6,cloud)*(.12+.52*smoke+.48*rib)*(.22+.83*hotGas.g+.39*yarn.b);
     float knot=exp(3.7*puffs.a+2.66*shear.a+2.96*(yarn.g-.51));
@@ -1721,6 +2007,33 @@ vec4 skin(vec4 underneath,vec2 dir,float col,float theta,float sn,float cs,float
     float arc=knot*heat*(.18+1.88*rib)*exp(-.57*hotGas.g);
     vec3 source=thermal(g*(2080.-472.*l+553.*sqrt(min(arc,14.))+438.*yarn.a));
     source*=bright*(1.21*arc/(1.+.14*arc)+.082*incoming);
+    // Sample a fine, azimuthal ridge at this lifted crossing.
+    // Radial compression close to the critical curve widens the
+    // beam; let neighbouring filaments merge continuously there.
+    float elevation=bent-.36*lift-.044*puffs.g-.013*shear.g;
+    vec2 spiral=vec2(lane+.035*lift,elevation*.337+.46);
+    vec4 wires=textureLod(strands,spiral,threadLod+.38);
+    float heating=(.19+3.82*wires.r)*exp(-.78*wires.g);
+    density*=mix(1.,.69+.91*wires.g+.2*wires.b,strandGain);
+    source*=mix(1.,heating,.83*strandGain);
+    // Resolve the long side of the footprint in the orbiting frame.
+    // Follow the physical elevation of this particular ray crossing.
+    if(grazingDetail>.001){
+      vec2 fibres=vec2(3.*lane+.083*l+.064*lift,
+                       .71*l+.63*lift+.016*puffs.g+.011*shear.r);
+      vec4 fine=textureLod(strands,fibres,.76+threadLod);
+      float ridges=(.45+2.5*fine.r)*exp(.52*(fine.a-.5)-.7*fine.g);
+      // Along the tangent the longitude changes rapidly across the
+      // ray, but only slowly along it. Stretch the local eddies along
+      // that tangent and carry them with the orbital flow.
+      vec2 cur=vec2(4.*lane+.108*l+.018*puffs.a,
+                  1.86*l+.54*lift+.042*puffs.r+.014*shear.r);
+      vec4 streak=textureLod(turb,cur,threadLod+.63);
+      float sub=exp(1.61*(streak.r-.5)+1.28*(streak.a-.5)+.92*(streak.g-.47));
+      float grain=mix(.43,.84,smoothstep(.10,.47,l));
+      source*=mix(1.,ridges*mix(1.,sub,grain),grazingDetail*strandGain);
+      density*=1.+grazingDetail*.43*(fine.g-.21);
+    }
     emit=mix(emit,source,density/max(.000001,optical+density));
     optical+=density;
     alpha=1.-exp(-optical);
@@ -1732,7 +2045,7 @@ if(liftWeight>.0001){
  float hemi=side*sign(sn);
  float flowTime=stamp*.0052;
  float lon=az-flowTime;
- float detailLod=lod+.16+1.03*smoothstep(.95,1.49,l);
+ float detailLod=mantleLod+.16+1.03*smoothstep(.95,1.49,l);
  vec2 foot=vec2(lon+.061*l+.43*hemi,.257*l+.195*hemi);
  vec4 swell=textureLod(turb,foot,detailLod+1.91)-.5;
  vec4 twist=textureLod(whorl,vec2(3.*foot.x+.031*swell.a,2.*foot.y+.045*swell.g),detailLod+.83)-.5;
@@ -1787,6 +2100,19 @@ if(liftWeight>.0001){
  alpha=1.-exp(-optical);
 }
 
+  // Use the bent ray's own azimuth, radius and signed height. Each
+  // foreground filament absorbs light from the deeper layers.
+  vec4 ridgeMap=textureLod(fronts,parcel(az,l,0.),lod+1.18);
+  float lip=gauss((h-.41-.31*ridgeMap.x-.14*(roll.g-.5))/.24);
+  float shadow=clamp(dust*.51+.37*channel+.19*roll.r,0.,1.);
+  optical*=1.+effects.x*(.66*ridgeMap.x*shadow+.42*lip*ridgeMap.y-.31*ridgeMap.z);
+  emit*=exp(.56*ridgeMap.x+.44*lip*ridgeMap.y-.85*ridgeMap.z-.28*shadow*ridgeMap.x);
+  emit+=thermal((2240.+722.*crest)*g)*bright*lip*ridgeMap.y*incoming*(.107+.33*rim);
+  // Concentrate emission on the same crests as the disc and keep
+  // the gas between neighbouring strands as the absorbing material.
+  float coreWeight=.18+1.78*smoothstep(.15,.96,cloth.b);
+  emit*=mix(1.,coreWeight,.74*strandGain);
+  alpha=1.-exp(-optical);
   sum+=tr*alpha*emit;
   tr*=1.-alpha;
  }
@@ -2162,8 +2488,12 @@ void main(){
    vec4 light=disk(hit.x,az,side,dx,dy,lod+(direct?0.:(grazing?.32:.6)));
    light.rgb+=transient(hit.x,az-cam.y,angle,lod+(direct?0.:(grazing?.31:.47)),direct?1.:(grazing?.81:.72));
    if(direct)light.rgb/=1.+aliasing*(.61+.22*dot(light.rgb,vec3(.27,.62,.11)));
+   // Carry the emitting sheath through the plane at the common
+   // longitude instead of fading to an unlit, bare disk.
+   float bank=mix(.285,direct?0.:.57,smoothstep(.0,.044,abs(sn)));
+   float skinSide=grazing?(ym>=0.?1.:-1.):side;
+   light=skin(light,dir,col,theta,sn,cs,skinSide,lod+(grazing?.285:bank));
    if(grazing){edgeView=light.rgb;continue;}
-   light=skin(light,dir,col,theta,sn,cs,side,lod+(direct?0.:.57));
    if(direct)front=light;else back=light;
  }
  vec3 c=b>1.?sky(dir,bendResidual,b):vec3(.000002);
@@ -2173,9 +2503,11 @@ void main(){
  float behind=step(.5,bodyOrder);
  c=c*(1.-globe.a*behind)+globe.rgb*behind;
  vec3 background=c;
-
- c+=back.rgb*secondary*(1.-globe.a*(1.-step(1.5,bodyOrder)));
  float d=b-1.;
+
+ vec2 visibility=crossingVisibility(ym,sn,dx,d);
+ c+=back.rgb*visibility.x*secondary*(1.-globe.a*(1.-step(1.5,bodyOrder)));
+
  vec3 arc=vec3(0.);
  float azimuth=(phi-cam.y)/tau;
  float z=smoothstep(.0002,.046,abs(sn));
@@ -2193,12 +2525,23 @@ void main(){
  vec4 activity=textureLod(volume,node,4.42);
  float shoulder=mix(.94,.38+.46*activity.r+.42*activity.b+.24*activity.a,z);
  float width=.00192*(1.-.34*key.x+.135*key.y);
- float critical=6.47*lineProfile(d,0.,width);
+ float critical=7.8*lineProfile(d,0.,width);
  float radiant=clamp(.99-.27*key.x+.33*key.y,.37,1.61);
- float wing=.38*exp(-abs(d)*126.)+.044*exp(-abs(d)*16.);
+ float wing=(.49*exp(-abs(d)*140.)+.039*exp(-abs(d)*15.))*mix(.36,1.,smoothstep(-.048,.014,d));
  float ring=(critical+wing)*radiant*(.53+.47*shoulder);
  vec3 ringTint=mix(vec3(1.,.297,.107),vec3(1.,.678,.452),smoothstep(-.46,1.,key.x)*.83);
- c+=ringTint*ring+arc*z;
+ // Resolve the thin returning images in the same critical coordinate
+ // as the ray solver. Integrate their line width over the pixel footprint.
+ float grainHot=clamp(activity.b+.48*activity.a,.08,1.6);
+ float separation=.010+.005*(1.-key.x)+.002*key.y;
+ float traceLight=lineProfile(d,separation,.00143)*(.51+.47*grainHot)
+                 +lineProfile(d,separation*.32,.00076)*.84;
+ float reimage=dot(arc,vec3(.39,.49,.12));
+ ring+=traceLight*radiant*(.26+.48*reimage/(.38+reimage));
+ ringTint=mix(ringTint,vec3(1.,.82,.57),.24*grainHot);
+ ring*=visibility.x;
+ arc*=visibility.x;
+ c+=ringTint*ring+arc*z*(1.23+.18*grainHot);
  // All ring light is behind the foreground plasma, including its warm fringe.
  c+=vec3(1.,.41,.125)*ring*.26*smoothstep(-.30,.016,ym)*(.67+.33*dx)*smoothstep(.001,.027,abs(sn))*(1.-smoothstep(.17,.42,abs(sn)));
  float edge=smoothstep(.0001,.023,abs(sn));
@@ -2206,13 +2549,14 @@ void main(){
  float plane=mix(1.,smoothstep(.015,.12,abs(xy.y)),1.-smoothstep(-.05,.037,ym));
  front*=mix(edge,1.,plane);
  }
+ front.rgb*=visibility.y;
  resolveColumn(front.rgb);
  // The atmosphere in front of the first hit occludes both layers.
  c=transmit(farGas,c)*(1.-front.a*.999)+front.rgb;
  // At zero elevation the first and second crossing exchange roles.
  // Use their common grazing limit to keep both arcs continuous.
  if(abs(sn)<.009){
-  edgeView*=smoothstep(.008,.078,abs(dir.y));
+  edgeView*=smoothstep(.008,.078,abs(dir.y))*visibility.x;
   vec3 limit=background+edgeView+ringTint*ring;
 
   c=mix(limit,c,smoothstep(.0001,.009,abs(sn)));
@@ -2237,9 +2581,20 @@ void main(){
  // grazing atmosphere in both limits.
  if(ym<0.&&abs(sn)<.009)c=mix(transmit(farGas,c),c,smoothstep(.0001,.009,abs(sn)));
  c=foreground(c,sn,b);
+ // Preserve the real foreground crossing. Only extinguish the dim
+ // diffuse veil deep inside the shadow, away from the disc plane.
+ float umbra=(1.-smoothstep(-.33,-.011,d))*smoothstep(.053,.39,abs(xy.y));
+ float pathLight=dot(c,vec3(.33,.56,.11));
+ c*=1.-.86*umbra*(1.-smoothstep(.0004,.024,pathLight));
  float fore=(1.-behind)*(1.-intervening);
  c=c*(1.-fore*globe.a)+globe.rgb*fore;
- frag=vec4(min(c,vec3(48.)),1.);
+ // Preserve channel ratios before the glow pyramid. Compress the
+ // extreme tail smoothly instead of clipping R, G and B separately.
+ c=clamp(c,vec3(0.),vec3(60000.));
+ float peak=max(c.r,max(c.g,c.b));
+ float excess=max(0.,peak-24.);
+ float radianceMax=min(peak,24.)+18.*log(1.+excess/18.);
+ frag=vec4(c*(radianceMax/max(.000001,peak)),1.);
 #else
 // Length unit b_crit = 3 sqrt(3) M. The ray carries its signed axial
 // angular momentum through all the crossings. The Schwarzschild transfer
@@ -2294,6 +2649,7 @@ vec2 parcel(float az,float l,float h){
  // Advect the current density cache back to the local emission phase.
  return vec2(az+lag*.0123*exp(-1.5*l)+.009*h,(l+1.735+.077*h)/3.36);
 }
+uniform sampler2D fronts;
 float illumination(vec4 flux,float h){
  float x=abs(h);
  return mix(mix(flux.r,flux.g,smoothstep(0.,.53,x)),flux.b,smoothstep(.53,1.23,x));
@@ -2305,7 +2661,8 @@ vec3 photosphere(vec3 old,float az,float l,float lod,float g,float source,float 
  vec4 f=textureLod(volume,p,lod);
  vec4 env=textureLod(bounce,p,0.);
  float light=illumination(env,.31);
- float density=f.g;
+ vec4 wave=textureLod(fronts,p,lod+1.34);
+ float density=f.g*(1.+.44*wave.x-.36*wave.b);
  float tr=exp(-.42*density);
  float rim=f.a*(.15+.85*f.b);
  float bright=.33+.67*f.r+.55*f.b;
@@ -2313,7 +2670,21 @@ vec3 photosphere(vec3 old,float az,float l,float lod,float g,float source,float 
  float reflection=(1.-tr)*light*(.017+.174*rim)*source;
  vec3 ember=thermal(g*(temp+265.*sqrt(f.r)));
  vec3 soft=thermal(g*(temp*.86+173.*rim));
- return old*(.21+tr*bright)+emission*ember+soft*reflection;
+ // Adjacent knots illuminate the optically thick edge of a cold stream.
+ float bank=smoothstep(.14,1.33,density)*smoothstep(.12,.74,f.b);
+ float glaze=bank*light*rim*source/(1.+density);
+ float occult=exp(-.77*bank*min(density,2.6)*effects.x);
+ float shock=wave.y*(.34+.59*f.b+.21*rim);
+ float contrast=exp(1.19*wave.x+.75*wave.y-1.54*wave.z);
+ vec3 face=old*(.21+tr*bright)*occult+emission*ember+soft*(reflection+.36*glaze*effects.x);
+ vec3 edge=thermal(g*(temp+531.+293.*shock))*source*shock*(.18+.38*light)*tr;
+ // A crest carries heat through the gas instead of whitening the
+ // entire volume when it passes in front of another bright knot.
+ float channel=clamp(f.b*.67+f.a*.34,0.,1.);
+ float clear=exp(-.35*f.g);
+ vec3 luminous=face*contrast+edge;
+ float exposure=dot(luminous,vec3(.27,.62,.11));
+ return luminous*mix(1.,mix(.84+.56*channel,.51+.91*channel+.14*clear,smoothstep(.27,4.,exposure)),strandGain);
 }
 float grazingWeight(float elevation){return 1.-smoothstep(.106,.27,elevation);}
 // Integrate a tenuous, stratified atmosphere along the incoming ray.
@@ -2476,6 +2847,16 @@ vec4 corona(vec4 c,vec2 xy,vec2 dir,float col,float b,float sn,float cs,float lo
   float burn=(.14+.59*cells.r+.36*cells.b)*exp(-.51*cells.g);
   float rays=exp(-abs(delta)*15.)+.28*column+.52*gauss((delta+.069)/.021);
   float spindles=(.32+1.23*sq(cells.b))*(.138*rays+.023*curl);
+  // The shell is sampled in orbital phase and physical height.
+  // Filter the narrow cross-section in proportion to its projected
+  // width. No screen-space strokes or camera-dependent phase.
+  float zLane=h-.81*warp-.223*(archHeight-.74)-.073*whirl-.037*(field.a-.5)-.020*(wire.a-.5);
+  vec2 localThread=vec2(f+.237*j,.143*zLane+.1367*j);
+  float beamWidth=clamp(log2(2410./(cam.w*r)),.14,4.2);
+  vec4 strand=textureLod(strands,localThread,beamWidth);
+  float coreWeight=(.085+5.1*strand.r)*exp(-1.17*strand.g);
+  float heatLine=smoothstep(.12,.86,strand.r);
+  smoke*=mix(1.,.84+.68*strand.g,strandGain);
   float dry=lit*.85+.15;
   float thread=spindles*cells.r*(.56+min(cells.r,5.4)*.67)*dry*emit;
   // Single scattering of the inner disc by dilute, illuminated plasma.
@@ -2487,7 +2868,8 @@ vec4 corona(vec4 c,vec2 xy,vec2 dir,float col,float b,float sn,float cs,float lo
   float forward=.45+.55*abs(ct);
   float escaped=(1.-exp(-smoke))*irradiance*forward*luminous;
   scatter+=thermal((1860.+350.*cells.b)*g)*escaped*(.062+.76*lace)*dry;
-  glow=glow*exp(-smoke)+scatter;
+  vec3 accumulated=glow*exp(-smoke);
+  glow=scatter;
   glow+=thermal((heat+152.*sqrt(cells.r))*g)*(luminous*thread);
   wick*=burn;
   // Less active, cooler tongues curling back under individual strands.
@@ -2547,10 +2929,20 @@ vec4 corona(vec4 c,vec2 xy,vec2 dir,float col,float b,float sn,float cs,float lo
     float channel=gauss(wake/.48);
     float shield=belt*channel*pocket*(.042+.15*yarn.b+.11*cells.g);
     depth+=shield;
-    glow*=exp(-shield);
+    glow*=exp(-shield);accumulated*=exp(-shield);
     float hot=belt*channel*knots*(.062+1.5*sq(sq(yarn.g))+.21*cells.b)*(.23+cells.r)*(.21+.58*irradiance);
     glow+=thermal(g*(1610.+705.*yarn.g+473.*sqrt(hot)))*luminous*hot/(1.+.24*hot)*.28;
   }
+  // The luminous walls are part of this shell. Attenuate the
+  // previous shells on their cool side, then pass to the next radius.
+  float bundle=activation*gauss((r-2.61)/.86)*gauss(zLane/.81);
+  float current=(.11+.56*lit)*bundle*(.24+1.32*irradiance+.26*cells.b);
+  current*=exp(2.54*(crest.a-.53)+2.38*(tubes.r-.5)+1.6*(wire.a-.5));
+  vec3 coreLight=thermal(g*(1810.+620.*strand.b+780.*heatLine))*luminous*current;
+  vec3 mantle=glow*mix(1.,coreWeight,.89);
+  mantle+=coreLight*(.002+3.72*strand.r*strand.r*strand.r)*(.35+1.3*strand.a)*(.28+.81*cells.b+.33*wire.g+.47*field.g);
+  glow=accumulated*exp(-shade-.92*bundle*strand.g*strandGain)+mix(glow,mantle,strandGain);
+  depth+=.92*bundle*strand.g*strandGain;
     // Transient flux ropes. Two footpoints co-rotate at this shell's
   // orbital speed. The loop rises and cools over a finite lifetime.
   // Use ring-sector IDs only to seed events, never to cut a visible arc.
@@ -2562,13 +2954,13 @@ vec4 corona(vec4 c,vec2 xy,vec2 dir,float col,float b,float sn,float cs,float lo
   float age=fract(life);
   float eruption=hash(vec2(31.*j+sector+3.,floor(life)));
   float activeArc=smoothstep(.08,.35,age)*(1.-smoothstep(.56,.94,age));
-  activeArc*=smoothstep(.37,.79,eruption)*gauss((r-2.44)/.89)*effects.x;
+  activeArc*=smoothstep(.24,.70,eruption)*gauss((r-2.44)/.89)*effects.x;
   activeArc*=activation*(1.-smoothstep(.12,.29,a));
   float sectorX=fract(orbit)-.5;
   if(activeArc>.0003&&abs(sectorX)<.46){
     float faceSign=seed>.5?1.:-1.;
-    float lift=.24+(.65+.78*eruption)*sq(sin(pi*age));
-    float width=.13+.17*seed;
+    float lift=.24+(.81+.89*eruption)*sq(sin(pi*age));
+    float width=.15+.20*seed;
     float wave=sin(3.7*sectorX+.18*stamp+j);
     float shearX=sectorX-(.042*wave+.025*(tubes.g-.5))*h;
     float arcX=shearX/width;
@@ -2587,10 +2979,20 @@ vec4 corona(vec4 c,vec2 xy,vec2 dir,float col,float b,float sn,float cs,float lo
     float thinGas=exp(-12.*abs(curve))*(.14+.63*wire.g);
     float coldGas=gauss((curve+.095)/.094)*activeArc*litSide*min(cells.g,1.4);
     float shroud=.31*coldGas+.22*activeArc*gauss(arcY/.31)*gauss(arcX/.96)*litSide;
+    // Shear the footpoints in opposite directions. An inner return
+    // strand trails the crest and darkens as its magnetic loop decays.
+    float current=sin(13.*arcX-5.*arcY-stamp*1.43+5.*field.a);
+    float sweep=curve+.142+.048*current-.031*sin(19.*arcX+1.12*stamp);
+    float split0=gauss(sweep/(wispSize*1.62));
+    float split1=gauss((sweep-.052+.033*current)/(wispSize*1.19));
+    float feet=gauss((abs(arcX)-.88)/.19)*gauss((arcY-.16)/.23);
+    float shock=drive*(.38+.98*wire.r)*(.58*split0+.31*split1)*.011/wispSize;
+    shroud+=.37*activeArc*litSide*gauss((sweep+.074)/.112)*(.36+cells.g);
     depth+=shroud;
     glow*=exp(-shroud);
     float fire=(flareLine+.48*thinGas)*drive*(.19+1.48*sq(wire.g)+.47*cells.b);
-    glow+=thermal((1870.+518.*eruption+585.*wire.g+273.*field.r)*g)*luminous*fire*.69;
+    glow+=thermal((1870.+518.*eruption+585.*wire.g+273.*field.r)*g)*luminous*(1.63*fire+shock);
+    glow+=thermal((2460.+1490.*age)*g)*luminous*drive*feet*(.23+wire.b);
   }
   depth+=shade;
   depth+=smoke;
@@ -2615,7 +3017,8 @@ void main(){
 #endif
 }`);
 const sceneKerrBase=()=>(`
-uniform sampler2D lut,gas,whorl,crust,turb,braids,volume,bounce,returns;
+uniform float strandGain;
+uniform sampler2D strands,lut,gas,whorl,crust,turb,braids,volume,bounce,returns;
 uniform vec4 cam,frame;
 uniform vec3 spin;
 uniform vec4 events,counts,batch;
@@ -2683,12 +3086,14 @@ float retardation(float path,float r);
 vec3 thermal(float T);
 vec4 nearGas=vec4(0.,0.,0.,1.),farGas=vec4(0.,0.,0.,1.);
 uniform float bandY;
-float stratum,oblique;
+float stratum,oblique,shiftBin,gasResponse;
 float filament=0.;
 void beginGas(float radius){
  // For resolved columns retain a consistent sequence during a drag.
  oblique=smoothstep(1.02,1.67,radius)*smoothstep(.017,.089,abs(sin(cam.x)));
  stratum=fract(52.982*fract(dot(gl_FragCoord.xy+vec2(0.,bandY),vec2(.06711056,.00583715)))+effects.w);
+ shiftBin=.5+.088*(stratum-.5)*(1.-smoothstep(180.,870.,cam.w));
+ gasResponse=.23+.77*smoothstep(.018,.102,abs(sin(cam.x)));
 }
 vec4 cloudAt(float az,float l,float h){
  float z=clamp(h*125.+15.5,0.,30.99999);
@@ -2705,7 +3110,7 @@ void integrateGas(vec4 a,vec4 b,vec4 mid,vec2 start,vec2 change,float dt,int ord
  // Choose a fixed angular spacing across *all* of those intervals,
  // otherwise a small camera motion sweeps bands through the plasma.
  float bins=orbitStep*(32.*effects.z);
- float shiftBin=.5+.088*(stratum-.5)*(1.-smoothstep(180.,870.,cam.w));
+
  float firstBin=ceil(interval*bins-shiftBin);
  float endBin=ceil((interval+1.)*bins-shiftBin);
  float stepM=dt/bins;
@@ -2751,7 +3156,7 @@ void integrateGas(vec4 a,vec4 b,vec4 mid,vec2 start,vec2 change,float dt,int ord
    float bandwidth=1.-smoothstep(.022,.114,stepM/pt.x);
    hot*=mix(.72,.21+1.34*line+1.88*thread+.86*fine,bandwidth)*(.54+2.92*abs(air.w));
    float glow=hot/(1.+.065*hot);
-   glow*=.23+.77*smoothstep(.018,.102,abs(sin(cam.x)));
+   glow*=gasResponse;
    float T=clamp(1280.-454.*l+1040.*air.z+351.*f.y+532.*sqrt(glow),1200.,5080.);
    vec3 source=thermal(shift*T)*intensity*(.74*glow+.009*air.z);
    // Single scatter off the backlit edge. The incident beam is
@@ -2810,6 +3215,31 @@ vec3 foreground(vec3 scene,float elevation,float radius){
  gasRay.rgb*=mix(1.,.16+1.33*coherence,side);
  return transmit(gasRay,scene);
 }
+// Both models use the same visibility for the rear disc, the
+// critical curve and its higher-order echoes. x = return visibility,
+// y = tapered emission at the tip of the fold inside the shadow.
+vec2 crossingVisibility(float ym, float sn, float dx, float d){
+ // Treat overlapping return images as a single background source.
+ // Project the foreground gas column in disc coordinates. At a
+ // grazing view its opening is symmetric, then widens on the near
+ // side as the observer rises above or below the plane.
+ float elevation=abs(sn);
+ float height=.050+.265*tanh(elevation*4.4);
+ float sideBlend=smoothstep(.0,.065,elevation);
+ float across=ym/height;
+ // The approaching limb is bright enough to bleed through its
+ // foreground gas. Leave the receding limb and polar views intact.
+ float node=smoothstep(.24,.62,dx)*(1.-smoothstep(.35,.64,elevation));
+ float openFar=smoothstep(mix(1.4,.82,sideBlend),1.91,across);
+ float openNear=smoothstep(mix(1.4,2.48,sideBlend),mix(1.91,3.72,sideBlend),-across);
+ float clearPath=1.-node*(1.-openFar-openNear);
+ // Only taper the narrow, stretched ends of the far photosphere.
+ // Keep the direct near-side flow, including the zero-pitch limit.
+ float fold=node*sideBlend*smoothstep(-.39,-.02,across);
+ float tip=1.-fold*(1.-smoothstep(-.067,.022,d))*smoothstep(-.27,-.125,d);
+ return vec2(clearPath,tip);
+}
+
 // Separated Kerr null geodesics in Mino time. The observer lies on
 // +Y at zero elevation. Trace from the observer backward to the source.
 // Integrating the polar motion on the unit sphere avoids pole singularities.
@@ -2860,7 +3290,7 @@ vec4 hermite(vec4 y,vec4 v,vec4 end,vec4 vel,float h,float t){
 }
 vec3 escaped;
 float travel;
-vec4 h1,h2,h3,h4;
+vec4 h1,h2,h3,h4,h5;
 void march(vec2 xy,vec2 dir,float sn,float cs,float d){
  float a=rotationA;
  axial=xy.x*cs;
@@ -2868,9 +3298,12 @@ void march(vec2 xy,vec2 dir,float sn,float cs,float d){
  carter=sq(xy.y)+(sq(xy.x)-a*a)*sn*sn;
  C=carter+sq(axial-a);
  vec4 y=vec4(0.,0.,cs,sn),v=vec4(1.,xy.x,-xy.y*sn,xy.y*cs);
- float h=mix(.066,.172,smoothstep(.0,.21,abs(d)))/max(.62,impact);
+ // Spend the extra orbit steps on the narrow multiply-imaged annulus.
+ float angular=mix(.066,.172,smoothstep(.0,.21,abs(d)));
+ angular*=mix(.67,1.,smoothstep(.002,.067,abs(d)));
+ float h=angular/max(.62,impact);
  vec2 accum=vec2(0.),d0=drift(0.,sn,1.);
- h1=h2=h3=h4=vec4(0.);
+ h1=h2=h3=h4=h5=vec4(0.);
  escaped=vec3(0.);travel=0.;
  int count=0;
  vec4 f=accel(y);
@@ -2895,6 +3328,13 @@ void march(vec2 xy,vec2 dir,float sn,float cs,float d){
      vec4 p=hermite(y,v,end,vel,h,t);
      t=clamp(t+p.w/(y.w-end.w),0.,1.);
      p=hermite(y,v,end,vel,h,t);
+     // Correct the crossing on the RK dense output, including the
+     // nearly tangent rays that form the folded rear image.
+     float slopeZ=mix(v.w,vel.w,t)+t*(1.-t)*(6.*(end.w-y.w)/h-3.*(v.w+vel.w));
+     if(abs(slopeZ*h)>1.e-7){
+       t=clamp(t-p.w/(h*slopeZ),0.,1.);
+       p=hermite(y,v,end,vel,h,t);
+     }
      if(p.x>0. && p.x*outerH<.99995){
        // Integrate only the travelled part. Its limit at t=1 is
        // exactly the Simpson update used to start the next step.
@@ -2904,7 +3344,7 @@ void march(vec2 xy,vec2 dir,float sn,float cs,float d){
        float speed=mix(v.x,vel.x,tm)+tm*(1.-tm)*4.*(du-.5*(v.x+vel.x));
        vec2 path=accum+(h*t/6.)*(d0+4.*drift(part.x,part.w,speed)+drift(p.x,p.w,slope));
        vec4 hit=vec4(p.x,path.y,atan(p.z,p.y)+path.x,slope);
-       if(count==0)h1=hit;else if(count==1)h2=hit;else if(count==2)h3=hit;else h4=hit;
+       if(count==0)h1=hit;else if(count==1)h2=hit;else if(count==2)h3=hit;else if(count==3)h4=hit;else if(count==4)h5=hit;
        split=t;count++;
      }
    }
@@ -2913,13 +3353,15 @@ void march(vec2 xy,vec2 dir,float sn,float cs,float d){
    if(effects.x>.0 && before<2)integrateGas(y,end,mid,accum,delta,h,before,split,float(j),h*max(.62,impact));
    if(end.x<=0.){
      float t=clamp(y.x/(y.x-end.x),0.,1.);
+     float residual=hermite(y,v,end,vel,h,t).x;
+     t=clamp(t+residual/max(.000001,y.x-end.x),0.,1.);
      vec3 n=normalize(hermite(y,v,end,vel,h,t).yzw);
      n.xy=rot(accum.x+t*delta.x)*n.xy;
      escaped=vec3(n.x,n.z*cs-n.y*sn,-n.y*cs-n.z*sn);
      travel=h*impact*(float(j)+t);
      break;
    }
-   if(end.x*outerH>=.99995 || (count>=4 && d<.06))break;
+   if(end.x*outerH>=.99995 || (count>=5 && d<.003))break;
    y=end;v=vel;d0=d1;f=accel(y);accum+=delta;
  }
 }
@@ -2940,6 +3382,7 @@ vec3 thermal(float T){
 }
 #ifndef AIR_PASS
 uniform sampler2D transport;
+uniform float starCount;
 // The stellar populations and intervening dust share a fixed celestial frame.
 // The area of a subpixel star is preserved across viewing distances.
 vec3 stars(vec2 p,float scale,float limit,float px,float cosLat){
@@ -3175,7 +3618,7 @@ vec3 deepField(vec3 backdrop,vec2 dir,float b,float px,float minPx,vec3 v){
  return mix(backdrop,sky,min(effects.y,1.))+max(0.,effects.y-1.)*(objects+dust.rgb);
 }
 vec3 sky(vec2 dir,float bc,float b){
- if(b-bc<=.08)return vec3(0.);
+ if(b-bc<=.006)return vec3(0.);
  float deflect=travel-pi;
  float beta=atan(.204*b)-deflect;
  float fov=atan(.204*b);
@@ -3199,16 +3642,35 @@ vec3 sky(vec2 dir,float bc,float b){
  float field=min(2.9,band.a);
  vec3 cold=vec3(.00013,.000241,.00051);
  vec3 light=cold+band.rgb*.68+echo.rgb*.21;
- vec3 pin=stars(p,311.,.946,px,cs)*1.52+stars(p,687.,.842,px,cs)*.82;
- pin+=stars(p,1753.,.697,px,cs)*(.27+.38*echo.a);
- pin*=mix(.38,1.,smoothstep(.015,.077,abs(beta)))*smoothstep(.32,.73,b-bc);
- vec3 specks=stars(local,234.,.948,minPx,tilt)*1.94+stars(local,577.,.862,minPx,tilt)*1.37;
- specks+=stars(local,1146.,.74,minPx,tilt)*(.54+.77*field)+stars(local,143.,.96,minPx,tilt)*2.31;
- specks+=stars(local,2391.,.52,minPx,tilt)*(.24+3.22*field);
- specks+=stars(local,4352.,.32,minPx,tilt)*(.12+2.24*field);
+ vec3 pin=vec3(0.),specks=vec3(0.);
+ // Both observer and source grids share one stellar kernel.
+ for(int i=0;i<int(starCount);i++){
+   vec3 spec=i==0?vec3(311.,.946,1.52):i==1?vec3(687.,.842,.82):
+     i==2?vec3(1753.,.697,.27+.38*echo.a):i==3?vec3(234.,.948,1.94):
+     i==4?vec3(577.,.862,1.37):i==5?vec3(1146.,.74,.54+.77*field):
+     i==6?vec3(143.,.96,2.31):i==7?vec3(2391.,.52,.24+3.22*field):vec3(4352.,.32,.12+2.24*field);
+   vec3 flux=stars(i<3?p:local,spec.x,spec.y,i<3?px:minPx,i<3?cs:tilt)*spec.z;
+   if(i<3)pin+=flux;else specks+=flux;
+ }
+ pin*=mix(.38,1.,smoothstep(.015,.077,abs(beta)))*smoothstep(.061,.43,b-bc);
  specks*=smoothstep(.019,.08,abs(closeAngle));
  vec3 radiance=light+pin*.82+specks*(.80+.21*field);
- return deepField(radiance,dir,b,px,minPx,v)*smoothstep(.08,.58,b-bc);
+ // Use the same distant stars for every order. The elliptic
+ // footprint follows the local ray Jacobian, including image flips.
+ vec3 ux=dFdx(v),uy=dFdy(v);
+ float gap=b-bc;
+ float visibility=smoothstep(.006,.081,gap)*(1.-smoothstep(.021,.127,max(length(ux),length(uy))));
+ vec3 folded=vec3(0.);
+ if(visibility>0.&&effects.y>0.){
+   vec3 pole=normalize(vec3(.39,-.24,.91));
+   vec3 east=normalize(cross(pole,vec3(0.,1.,0.)));
+   vec3 north=cross(pole,east);
+   float facing=dot(v,pole);
+   float salt=facing>0.?14.71:17.91;
+   folded=resolvedStars(v,ux,uy,pole,east,north,42.,salt);
+   folded*=smoothstep(.18,.52,abs(facing))*.78*effects.y;
+ }
+ return folded*visibility+deepField(radiance,dir,b,px,minPx,v)*smoothstep(.006,.46,b-bc);
 }
 vec4 world(vec2 xy,float b){
  // Preserve the close tracked framing on the observer's side. Blend
@@ -3308,6 +3770,7 @@ vec2 parcel(float az,float l,float h){
  // Advect the current density cache back to the local emission phase.
  return vec2(az+lag*.0123*exp(-1.5*l)+.009*h,(l+1.735+.077*h)/3.36);
 }
+uniform sampler2D fronts;
 float illumination(vec4 flux,float h){
  float x=abs(h);
  return mix(mix(flux.r,flux.g,smoothstep(0.,.53,x)),flux.b,smoothstep(.53,1.23,x));
@@ -3319,7 +3782,8 @@ vec3 photosphere(vec3 old,float az,float l,float lod,float g,float source,float 
  vec4 f=textureLod(volume,p,lod);
  vec4 env=textureLod(bounce,p,0.);
  float light=illumination(env,.31);
- float density=f.g;
+ vec4 wave=textureLod(fronts,p,lod+1.34);
+ float density=f.g*(1.+.44*wave.x-.36*wave.b);
  float tr=exp(-.42*density);
  float rim=f.a*(.15+.85*f.b);
  float bright=.33+.67*f.r+.55*f.b;
@@ -3327,7 +3791,21 @@ vec3 photosphere(vec3 old,float az,float l,float lod,float g,float source,float 
  float reflection=(1.-tr)*light*(.017+.174*rim)*source;
  vec3 ember=thermal(g*(temp+265.*sqrt(f.r)));
  vec3 soft=thermal(g*(temp*.86+173.*rim));
- return old*(.21+tr*bright)+emission*ember+soft*reflection;
+ // Adjacent knots illuminate the optically thick edge of a cold stream.
+ float bank=smoothstep(.14,1.33,density)*smoothstep(.12,.74,f.b);
+ float glaze=bank*light*rim*source/(1.+density);
+ float occult=exp(-.77*bank*min(density,2.6)*effects.x);
+ float shock=wave.y*(.34+.59*f.b+.21*rim);
+ float contrast=exp(1.19*wave.x+.75*wave.y-1.54*wave.z);
+ vec3 face=old*(.21+tr*bright)*occult+emission*ember+soft*(reflection+.36*glaze*effects.x);
+ vec3 edge=thermal(g*(temp+531.+293.*shock))*source*shock*(.18+.38*light)*tr;
+ // A crest carries heat through the gas instead of whitening the
+ // entire volume when it passes in front of another bright knot.
+ float channel=clamp(f.b*.67+f.a*.34,0.,1.);
+ float clear=exp(-.35*f.g);
+ vec3 luminous=face*contrast+edge;
+ float exposure=dot(luminous,vec3(.27,.62,.11));
+ return luminous*mix(1.,mix(.84+.56*channel,.51+.91*channel+.14*clear,smoothstep(.27,4.,exposure)),strandGain);
 }
 // A source is a world-space event. Images of any order evaluate the
 // same event at their own emission time, including when seeking or paused.
@@ -3362,6 +3840,8 @@ float heating(vec4 x,float r,float h){
  return x.z*(.74*kernel+skirt+.259*wave+1.51*loop+.81*stream);
 }
 float radiateAt(float a,float r,float h,float t){
+ // The automatic event and the optional manual one use the same
+ // emission time. Only evaluate the latter inside its active window.
  float x=heating(ignition(a,t,0.),r,h);
  if(abs(t-events.z)<4.)x+=heating(ignition(a,t,1.),r,h);
  return x*events.y;
@@ -3421,7 +3901,10 @@ vec3 transient(float inv,float az,float theta,float lod,float weight){
  vec3 flash=thermal(g*(2620.+2460.*sqrt(flare)+274.*cloud.r));
  vec3 fallingLight=ember*falling*(.22+.71*clump)*6.2*red*(1.+2.12*gauss((r-mix(isco,outerH,.49))/.173));
  vec3 flashLight=flash*flare*(.16+.97*clump)*9.76;
- return (fallingLight+flashLight)*boost*weight;
+ // Cool the infalling filaments along the same gravitational shift.
+ float escape=smoothstep(outerH,max(outerH+.06,isco),r);
+ vec3 cooling=mix(vec3(.62,.079,.016),vec3(1.),sqrt(escape));
+ return (fallingLight*cooling+flashLight)*boost*weight;
 }
 // Continuous Kepler shear in two overlapping time intervals. Each bank
 // coasts at the local rate dphi/dt ~ r^-1.5, then renews at zero weight.
@@ -3455,22 +3938,25 @@ vec4 skin(vec4 underneath,vec2 dir,float col,float theta,float sn,float cs,float
  float farSide=smoothstep(-.06,.23,facing);
  float pole=smoothstep(.17,.57,abs(sn));
  float outer=mix(1.-farSide,.52,pole);
- float show=smoothstep(.001,.028,abs(sn));
- if(side<0.)show*=smoothstep(.002,.047,abs(sn));
+ // The emitting surface remains visible when image orders exchange.
+ // Only the intervening, near-side crossing disappears at zero pitch.
+ float show=mix(smoothstep(.0001,.031,abs(sn)),1.,smoothstep(.0,.13,facing));
  if(show<=0.)return underneath;
-#ifdef POLAR_PASS
- float arcAA=0.,sideOn=0.;
-#else
  // Estimate a pixel's footprint on the sloping hot sheet. Integrate
  // unresolved folds before they displace a second, finer texture.
- float foldScale=1.-smoothstep(.095,.225,abs(sn));
+ float foldScale=1.-smoothstep(.096,.302,abs(sn));
  float beam=log2(1.+1350./(cam.w*max(.18,amp)));
  float arcAA=foldScale*smoothstep(-.082,.115,facing)*max(0.,min(5.6,beam)-lod);
  float junction=foldScale*(1.-smoothstep(.05,.29,abs(facing)));
- lod+=arcAA*.432+junction*min(.97,.28*beam);
- float sideOn=(1.-smoothstep(.032,.215,abs(sn)))*smoothstep(-.052,.22,facing)*show;
+ // Broad relief needs angular prefiltering to keep the fold stable.
+ // Its projection can stretch one axis over dozens of pixels while
+ // the other is compressed. Do not reuse that full blur for the yarn.
+ float join=arcAA*.432+junction*min(.97,.28*beam);
+ float resolved=smoothstep(105.,485.,cam.w*max(.55,impact));
+ float grazingDetail=resolved*(.54+.46*smoothstep(1.32,2.25,impact))*foldScale*(1.-smoothstep(.14,.51,abs(facing)));
+ lod+=join*(1.-.19*grazingDetail);
+ float sideOn=sq(1.-smoothstep(.032,.375,abs(sn)))*smoothstep(-.052,.22,facing)*show;
  sideOn*=mix(.64,1.,min(1.,effects.x));
-#endif
  for(int i=0;i<int(counts.x);i++){
   float j=float(6-i);
   float alt=.005+.0063*j+.00081*j*j;
@@ -3520,18 +4006,22 @@ vec4 skin(vec4 underneath,vec2 dir,float col,float theta,float sn,float cs,float
   emissionTime(layerRay);
   float h=alt/.074;
 
+  // Outside the inner, foreshortened image the broad wind and the
+  // thin mantle overlap. Retain the mantle at its own resolution.
+  float mantleDetail=grazingDetail*smoothstep(.05,.62,l);
+  float mantleLod=max(.0,lod-.35*join*mantleDetail);
   vec2 locus=vec2(az-stamp*.005+.061*l+.12*j,.139*l+.133*j);
-  vec4 roll=textureLod(turb,locus,lod+2.67);
-  vec4 wave=textureLod(whorl,vec2(2.*locus.x+.084*roll.a,locus.y*2.+.043*roll.g),lod+1.73);
+  vec4 roll=textureLod(turb,locus,mantleLod+2.67);
+  vec4 wave=textureLod(whorl,vec2(2.*locus.x+.084*roll.a,locus.y*2.+.043*roll.g),mantleLod+1.73);
   float bow=.11*(roll.a-.5)+.061*(wave.g-.5)+.037*(wave.r-.5);
-  vec4 fiber=windField(az+.021*(wave.a-.5),l+bow,alt,j,lod+.56);
+  vec4 fiber=windField(az+.021*(wave.a-.5),l+bow,alt,j,mantleLod+.56);
   float channel=1.-smoothstep(.08,.54,fiber.b-.39*(roll.r-.58));
   float focus=gauss((h-.35-.53*(fiber.a-.35)-.36*(roll.g-.5))/.45);
   float dense=exp(3.48*(fiber.r-.58)+1.53*(roll.r-.43)+1.46*(fiber.a-.53));
   float attenuation=mix(.49,1.05,outer)*(1.-.56*pole);
   float optical=strength*attenuation*dense*(.028+.117*focus+.146*channel)*(1.-.52*h);
   vec2 uvw=parcel(az,l+bow*.65,h);
-  vec4 cloth=textureLod(volume,uvw,lod+.17);
+  vec4 cloth=textureLod(volume,uvw,mantleLod+.17);
   vec4 flux=textureLod(bounce,uvw,0.);
   float incoming=illumination(flux,h);
   float dust=cloth.g*gauss((h-.44)/.5);
@@ -3560,10 +4050,17 @@ vec4 skin(vec4 underneath,vec2 dir,float col,float theta,float sn,float cs,float
    float burst=flare*(.44+1.41*seam+.41*cloth.r+.38*rim);
    emit+=thermal(g*(2790.+1750.*sqrt(flare)))*burst*bright*11.4;
   }
+  // Follow the clumpy cooling layer at each height, before integrating
+  // the light in optical depth. A backlit rim traces the hot side.
+  float shield=smoothstep(.22,1.08,dust)*(.31+.69*channel)*effects.x;
+  float fringe=cloth.a*cloth.b*incoming*focus;
+  emit=emit*exp(-shield*.74)+thermal(g*spectral)*bright*(.31*fringe*effects.x);
+  optical*=1.+.45*shield;
     // A torus seen almost on edge has a large image of a very small
   // longitude range. Follow its raised, orbiting ridges at the actual
   // off-plane crossing, including the returning image below the disc.
   if(foreshortened>.001){
+    float threadLod=max(.0,lod-.28*join*grazingDetail);
     float handed=side*sign(sn);
     float lane=az-.013*stamp+.071*l;
     float lift=alt*handed;
@@ -3576,7 +4073,7 @@ vec4 skin(vec4 underneath,vec2 dir,float col,float theta,float sn,float cs,float
     float bent=l+.069*puffs.r+.035*shear.r+.019*shear.a+.40*lift;
     vec2 point=parcel(az+.011*puffs.a+.16*lift,bent,0.);
     vec4 hotGas=textureLod(volume,point,lod+1.02);
-    vec4 yarn=textureLod(braids,vec2(5.*lane+.054*shear.g,bent*.74+lift),lod+.71);
+    vec4 yarn=textureLod(braids,vec2(5.*lane+.054*shear.g,bent*.74+lift),threadLod+.61);
     float cloud=exp(2.55*puffs.r+2.74*shear.r+1.32*(yarn.r-.53));
     float density=3.01*foreshortened*min(2.6,cloud)*(.12+.52*smoke+.48*rib)*(.22+.83*hotGas.g+.39*yarn.b);
     float knot=exp(3.7*puffs.a+2.66*shear.a+2.96*(yarn.g-.51));
@@ -3584,6 +4081,33 @@ vec4 skin(vec4 underneath,vec2 dir,float col,float theta,float sn,float cs,float
     float arc=knot*heat*(.18+1.88*rib)*exp(-.57*hotGas.g);
     vec3 source=thermal(g*(2080.-472.*l+553.*sqrt(min(arc,14.))+438.*yarn.a));
     source*=bright*(1.21*arc/(1.+.14*arc)+.082*incoming);
+    // Sample a fine, azimuthal ridge at this lifted crossing.
+    // Radial compression close to the critical curve widens the
+    // beam; let neighbouring filaments merge continuously there.
+    float elevation=bent-.36*lift-.044*puffs.g-.013*shear.g;
+    vec2 spiral=vec2(lane+.035*lift,elevation*.337+.46);
+    vec4 wires=textureLod(strands,spiral,threadLod+.38);
+    float heating=(.19+3.82*wires.r)*exp(-.78*wires.g);
+    density*=mix(1.,.69+.91*wires.g+.2*wires.b,strandGain);
+    source*=mix(1.,heating,.83*strandGain);
+    // Resolve the long side of the footprint in the orbiting frame.
+    // Follow the physical elevation of this particular ray crossing.
+    if(grazingDetail>.001){
+      vec2 fibres=vec2(3.*lane+.083*l+.064*lift,
+                       .71*l+.63*lift+.016*puffs.g+.011*shear.r);
+      vec4 fine=textureLod(strands,fibres,.76+threadLod);
+      float ridges=(.45+2.5*fine.r)*exp(.52*(fine.a-.5)-.7*fine.g);
+      // Along the tangent the longitude changes rapidly across the
+      // ray, but only slowly along it. Stretch the local eddies along
+      // that tangent and carry them with the orbital flow.
+      vec2 cur=vec2(4.*lane+.108*l+.018*puffs.a,
+                  1.86*l+.54*lift+.042*puffs.r+.014*shear.r);
+      vec4 streak=textureLod(turb,cur,threadLod+.63);
+      float sub=exp(1.61*(streak.r-.5)+1.28*(streak.a-.5)+.92*(streak.g-.47));
+      float grain=mix(.43,.84,smoothstep(.10,.47,l));
+      source*=mix(1.,ridges*mix(1.,sub,grain),grazingDetail*strandGain);
+      density*=1.+grazingDetail*.43*(fine.g-.21);
+    }
     emit=mix(emit,source,density/max(.000001,optical+density));
     optical+=density;
     alpha=1.-exp(-optical);
@@ -3595,7 +4119,7 @@ if(liftWeight>.0001){
  float hemi=side*sign(sn);
  float flowTime=stamp*.0052;
  float lon=az-flowTime;
- float detailLod=lod+.16+1.03*smoothstep(.95,1.49,l);
+ float detailLod=mantleLod+.16+1.03*smoothstep(.95,1.49,l);
  vec2 foot=vec2(lon+.061*l+.43*hemi,.257*l+.195*hemi);
  vec4 swell=textureLod(turb,foot,detailLod+1.91)-.5;
  vec4 twist=textureLod(whorl,vec2(3.*foot.x+.031*swell.a,2.*foot.y+.045*swell.g),detailLod+.83)-.5;
@@ -3650,6 +4174,19 @@ if(liftWeight>.0001){
  alpha=1.-exp(-optical);
 }
 
+  // Use the bent ray's own azimuth, radius and signed height. Each
+  // foreground filament absorbs light from the deeper layers.
+  vec4 ridgeMap=textureLod(fronts,parcel(az,l,0.),lod+1.18);
+  float lip=gauss((h-.41-.31*ridgeMap.x-.14*(roll.g-.5))/.24);
+  float shadow=clamp(dust*.51+.37*channel+.19*roll.r,0.,1.);
+  optical*=1.+effects.x*(.66*ridgeMap.x*shadow+.42*lip*ridgeMap.y-.31*ridgeMap.z);
+  emit*=exp(.56*ridgeMap.x+.44*lip*ridgeMap.y-.85*ridgeMap.z-.28*shadow*ridgeMap.x);
+  emit+=thermal((2240.+722.*crest)*g)*bright*lip*ridgeMap.y*incoming*(.107+.33*rim);
+  // Concentrate emission on the same crests as the disc and keep
+  // the gas between neighbouring strands as the absorbing material.
+  float coreWeight=.18+1.78*smoothstep(.15,.96,cloth.b);
+  emit*=mix(1.,coreWeight,.74*strandGain);
+  alpha=1.-exp(-optical);
   sum+=tr*alpha*emit;
   tr*=1.-alpha;
  }
@@ -3676,7 +4213,7 @@ float grazingWeight(float elevation){
  return 1.-smoothstep(.106,.27,elevation);
 }
 vec4 disk(float inv,float a,float side,float dx,float ym,float lod){
- if(inv<=1./6.45||inv*outerH>=.999)return vec4(0.);
+ if(inv<=1./6.45||inv*outerH>=.999||1./inv<=max(outerH,isco*.64))return vec4(0.);
  float r=1./inv,l=log(r/1.27),time=stamp;
  float phase=(a-cam.y)/tau;
  // On grazing rays, prefilter the severe radial compression before emission.
@@ -3785,6 +4322,12 @@ vec4 disk(float inv,float a,float side,float dx,float ym,float lod){
  float flame=(plasma.r-.5)*4.4+(plasma.g-.5)*4.+(plasma.a-.5)*1.9+
  (field.g-.5)*3.6+(sparks.g-.5)*2.7+(sparks.a-.5)*1.9;
  flame=flame*.81+(river.r-.5)*2.2+(river.g-.5)*1.4+1.5*(rope.b-.28);
+ // The wind has zero coverage on the upper return arc. Keep the
+ // shared heating and shadow there, skipping its invisible filaments.
+ float heat=gauss((ym-.032)/.089)*gauss((l-.069)/.465)*smoothstep(.81,.96,r)*(1.-face);
+ heat*=1.-.999*smoothstep(.51,1.46,l);
+ float hotEdge=heat*boost*(exp(1.32*flame-1.52)+.10)*smoothstep(-.8,.99,dx);
+ if(near>0.){
  // Magnetic filaments wrap around hot material and shear into the outer disk.
  vec2 co=vec2(phase-.36*clock+.14*(l-.54),l*.37);
  vec4 clouds=textureLod(whorl,co+.071,lod);
@@ -3817,9 +4360,7 @@ vec4 disk(float inv,float a,float side,float dx,float ym,float lod){
  power*=mix(1.,.032+.48*shredded,near*gauss((l-.64)/.42));
  float ribs=smoothstep(-.52,.46,filament.r+plasma.g-.89);
  power*=mix(1.,.085+1.45*ribs*cut,near*(1.-face));
- float heat=gauss((ym-.032)/.089)*gauss((l-.069)/.465)*smoothstep(.81,.96,r)*(1.-face);
- heat*=1.-.999*smoothstep(.51,1.46,l);
- power+=heat*boost*(exp(1.32*flame-1.52)+.10)*smoothstep(-.8,.99,dx);
+ power+=hotEdge;
  power+=mask*exp(base*.85-5.12)*boost;
  float tide=sin(3.*a-3.*cam.y+19.*l-stamp*.079+1.9*clouds.r);
  power*=exp((.91*tide-.22)*face*smoothstep(.1,.59,l));
@@ -3832,6 +4373,10 @@ vec4 disk(float inv,float a,float side,float dx,float ym,float lod){
  float mistlight=.012*gauss((dist+.28)/.24)*filaments*(.27+3.2*cord);
  power+=boost*near*mistlight*(.2+1.95*lift);
  power*=exp(wake*near*(1.-face)*(1.32*wisps+1.27*(braid.g-.5)-1.37));
+ }else{
+   power+=hotEdge;
+ power*=mix(1.,.37,(1.-face)*smoothstep(.78,.98,-dx)*gauss(ym/.29));
+ }
  float depth=mask*exp(.51*flame+.5*(v.r-.5))*42.;
  alpha=max(alpha,1.-exp(-depth));
  }
@@ -3936,6 +4481,12 @@ vec3 echoLight(vec4 hit,float level,float weight){
  vec4 p=textureLod(volume,q,level);
  vec4 lit=textureLod(bounce,q,0.);
  float g=shiftAt(hit.x,sign(hit.w));
+ // A narrow source annulus imaged by the second and higher returns.
+ float coreWidth=sqrt(.00087+.51*sq(min(1.,footprint)));
+ source+=.89*gauss(log(r/innerPeak())/coreWidth)*.0295/coreWidth;
+ // A cooler outer annulus is visible on a distinct return orbit.
+ float broad=sqrt(.0046+.33*sq(min(1.,footprint)));
+ source+=.46*gauss(log(r/1.96)/broad)*.068/broad;
  float hot=.41+.52*p.r+.49*p.b+.23*lit.g;
  float lum=hot*(1.03+.79*p.a)*exp(-.21*p.g);
  float burst=radiateAt(a,r,0.,stamp);
@@ -3947,6 +4498,12 @@ void useHit(vec4 hit){
  turnAngle=hit.w>=0.?15.:-1.;
 }
 uniform float ordersK;
+#ifdef MATERIAL_PASS
+uniform float imageOrder;
+layout(location=1) out vec4 densityOut;
+#elif defined(SHADE_RAYS)
+uniform highp sampler2DArray layers;
+#endif
 #ifdef TRACE_RAYS
 layout(location=1) out vec4 nextHit;
 layout(location=2) out vec4 frontVolume;
@@ -3972,7 +4529,11 @@ void main(){
  float bc=boundary.x,d=b-bc;
  beginGas(b);
 #ifdef SHADE_RAYS
+#ifdef MATERIAL_PASS
+ ivec2 pixel=ivec2(gl_FragCoord.xy);
+#else
  ivec2 pixel=ivec2(gl_FragCoord.xy-vec2(0.,bandY));
+#endif
  h1=texelFetch(path1,pixel,0);h2=texelFetch(path2,pixel,0);
  nearGas=texelFetch(insideGas,pixel,0);farGas=texelFetch(outsideGas,pixel,0);
  axial=xy.x*cs; B2=sq(impact)-sq(rotationA*sn);
@@ -3999,28 +4560,41 @@ void main(){
 #ifdef TRACE_RAYS
  frag=h1;nextHit=h2;
  frontVolume=nearGas;rearVolume=farGas;
- vec3 c=d>0.&&travel>0.?sky(dir,bc,b):vec3(.000002);
  planetSample=world(xy,b/bc);
- starsAndOrder=vec4(c,bodyOrder);
+ starsAndOrder=vec4(escaped,travel);
  vec3 arc=vec3(0.);
  arc+=echoLight(h2,3.6,1.47*(1.-secondary)*smoothstep(.7*pi,.9*pi,theta));
  arc+=echoLight(h3,3.78,1.73);
- arc+=echoLight(h4,4.8,1.02);
- echoes=vec4(arc,1.);
+ arc+=echoLight(h4,4.8,1.19);
+ arc+=echoLight(h5,5.24,.83);
+ echoes=vec4(arc,bodyOrder);
+#else
+#if defined(SHADE_RAYS) && !defined(MATERIAL_PASS)
+ vec4 front=texelFetch(layers,ivec3(pixel,0),0),back=texelFetch(layers,ivec3(pixel,1),0);
+ vec3 edgeView=abs(sn)<.009?texelFetch(layers,ivec3(pixel,2),0).rgb:vec3(0.);
+ filament=texelFetch(layers,ivec3(pixel,3),0).r;
+#else
+#ifdef MATERIAL_PASS
+ int i=int(imageOrder);
+ frag=vec4(0.);densityOut=vec4(0.);
 #else
  vec4 front=vec4(0.),back=vec4(0.);
  vec3 edgeView=vec3(0.);
-#ifdef POLAR_PASS
- int orders=int(ordersK);
-#else
  int orders=int(ordersK)+(abs(sn)<.009?1:0);
-#endif
  for(int i=0;i<orders;i++){
-   // The return image has exactly zero weight behind the upper plane.
-   if(i==1 && secondary==0.)continue;
+#endif
+#ifdef MATERIAL_PASS
+ if(i==1&&secondary==0.)return;
+#else
+   if(i==1&&secondary==0.)continue;
+#endif
    bool direct=i==0,grazing=i==2;
    vec4 hit=direct?h1:(grazing&&ym>=0.?h1:h2);
+#ifdef MATERIAL_PASS
+   if(hit.x<=.0)return;
+#else
    if(hit.x<=.0)continue;
+#endif
    float side=direct?1.:-1.;
    float dy=grazing?abs(dir.y):side*ym;
    float offset=direct?0.:(grazing?.32:.60);
@@ -4029,13 +4603,26 @@ void main(){
    vec4 light=disk(hit.x,hit.z,side,dx,dy,lod+offset);
    light.rgb+=transient(hit.x,hit.z-cam.y,arcTheta,lod+(direct?0.:(grazing?.31:.47)),direct?1.:(grazing?.81:.72));
    if(direct)light.rgb/=1.+aliasing*(.61+.22*dot(light.rgb,vec3(.27,.62,.11)));
+   // Carry the emitting sheath through the plane at the common
+   // longitude instead of fading to an unlit, bare disk.
+   float bank=mix(.285,direct?0.:.57,smoothstep(.0,.044,abs(sn)));
+   float skinSide=grazing?(ym>=0.?1.:-1.):side;
+   light=skin(light,dir,col,theta,sn,cs,skinSide,lod+(grazing?.285:bank));
+#ifdef MATERIAL_PASS
+ frag=light;densityOut=vec4(filament,0.,0.,0.);
+#else
    if(grazing){edgeView=light.rgb;continue;}
-   light=skin(light,dir,col,theta,sn,cs,side,lod+(direct?0.:.57));
    if(direct)front=light;else back=light;
  }
+#endif
+#endif
+#ifndef MATERIAL_PASS
 #ifdef SHADE_RAYS
  vec4 field=texelFetch(distant,pixel,0);
- vec3 c=field.rgb;bodyOrder=field.w;
+ escaped=field.xyz;travel=field.w;
+ vec4 transportEcho=texelFetch(higher,pixel,0);
+ bodyOrder=transportEcho.w;
+ vec3 c=d>0.&&travel>0.?sky(dir,bc,b):vec3(.000002);
  vec4 globe=texelFetch(planetHit,pixel,0);
 #else
  vec3 c=d>0.&&travel>0.?sky(dir,bc,b):vec3(.000002);
@@ -4046,15 +4633,17 @@ void main(){
  c=c*(1.-globe.a*behind)+globe.rgb*behind;
  vec3 background=c;
 
- c+=back.rgb*secondary*(1.-globe.a*(1.-step(1.5,bodyOrder)));
+ vec2 visibility=crossingVisibility(ym,sn,dx,d);
+ c+=back.rgb*visibility.x*secondary*(1.-globe.a*(1.-step(1.5,bodyOrder)));
  vec3 arc=vec3(0.);
  float z=smoothstep(.0002,.046,abs(sn));
 #ifdef SHADE_RAYS
- arc=texelFetch(higher,pixel,0).rgb;
+ arc=transportEcho.rgb;
 #else
  arc+=echoLight(h2,3.6,1.47*(1.-secondary)*smoothstep(.7*pi,.9*pi,theta));
  arc+=echoLight(h3,3.78,1.73);
- arc+=echoLight(h4,4.8,1.02);
+ arc+=echoLight(h4,4.8,1.19);
+ arc+=echoLight(h5,5.24,.83);
 #endif
  // Crossfade the two orders as the observer passes the plane.
  emissionTime(h1.xy);
@@ -4064,9 +4653,9 @@ void main(){
  vec4 activity=mix(glow2,glow1,mix(smoothstep(-.12,.12,ym),1.,smoothstep(.14,.5,abs(sn))));
  float shoulder=mix(.94,.38+.46*activity.r+.42*activity.b+.24*activity.a,z);
  float width=.00192*(1.-.34*key.x+.135*key.y);
- float critical=6.47*lineProfile(d,0.,width);
+ float critical=7.8*lineProfile(d,0.,width);
  float radiant=clamp(.99-.27*key.x+.33*key.y,.37,1.61);
- float wing=.38*exp(-abs(d)*126.)+.044*exp(-abs(d)*16.);
+ float wing=(.49*exp(-abs(d)*140.)+.039*exp(-abs(d)*15.))*mix(.36,1.,smoothstep(-.048,.014,d));
  // Use the delay and magnification of the next crossings for the
  // fine structure of the photon ring rather than a uniform white rim.
  vec4 echo=textureLod(volume,parcel((h2.z-cam.y)/tau,log(1./(1.27*max(.21,h2.x))),0.),3.25);
@@ -4074,7 +4663,18 @@ void main(){
  shoulder*=mix(1.,.81+.36*echo.b+.21*min(2.,echo.r),hasReturn*smoothstep(.001,.058,abs(sn)));
  float ring=(critical+wing)*radiant*(.53+.47*shoulder);
  vec3 ringTint=mix(vec3(1.,.297,.107),vec3(1.,.678,.452),smoothstep(-.46,1.,key.x)*.83);
- c+=ringTint*ring+arc*z;
+ // Resolve the thin returning images in the same critical coordinate
+ // as the ray solver. Integrate their line width over the pixel footprint.
+ float grainHot=clamp(activity.b+.48*activity.a,.08,1.6);
+ float separation=.010+.005*(1.-key.x)+.002*key.y;
+ float traceLight=lineProfile(d,separation,.00143)*(.51+.47*grainHot)
+                 +lineProfile(d,separation*.32,.00076)*.84;
+ float reimage=dot(arc,vec3(.39,.49,.12));
+ ring+=traceLight*radiant*(.26+.48*reimage/(.38+reimage));
+ ringTint=mix(ringTint,vec3(1.,.82,.57),.24*grainHot);
+ ring*=visibility.x;
+ arc*=visibility.x;
+ c+=ringTint*ring+arc*z*(1.23+.18*grainHot);
  // All ring light is behind the foreground plasma, including its warm fringe.
  c+=vec3(1.,.41,.125)*ring*.26*smoothstep(-.30,.016,ym)*(.67+.33*dx)*smoothstep(.001,.027,abs(sn))*(1.-smoothstep(.17,.42,abs(sn)));
  float edge=smoothstep(.0001,.023,abs(sn));
@@ -4087,13 +4687,14 @@ void main(){
  float emissionRadius=1./max(.01,h1.x);
  float transparent=(1.-smoothstep(.71,1.27,emissionRadius))*smoothstep(.0,.58,hole.w);
  front.a*=1.-.87*transparent;
+ front.rgb*=visibility.y;
  resolveColumn(front.rgb);
  // The atmosphere in front of the first hit occludes both layers.
  c=transmit(farGas,c)*(1.-front.a*.999)+front.rgb;
  // At zero elevation the first and second crossing exchange roles.
  // Use their common grazing limit to keep both arcs continuous.
  if(abs(sn)<.009){
-  edgeView*=smoothstep(.008,.078,abs(dir.y));
+  edgeView*=smoothstep(.008,.078,abs(dir.y))*visibility.x;
   vec3 limit=background+edgeView+ringTint*ring;
 
   c=mix(limit,c,smoothstep(.0001,.009,abs(sn)));
@@ -4109,20 +4710,31 @@ void main(){
  }
  float intervening=smoothstep(-1.18,-.18,moonCenter.z)*(1.-behind);
  c=c*(1.-globe.a*intervening)+intervening*globe.rgb;
-#ifndef POLAR_PASS
  if(abs(sn)<.53){
    vec4 veil=texelFetch(transport,ivec2(gl_FragCoord.xy),0);
    c=c*veil.a+veil.rgb;
  }
-#endif
  // Across the plane, the pre-arc column changes from the first
  // to the second interval. Composite it on the same side of the
  // grazing atmosphere in both limits.
  if(ym<0.&&abs(sn)<.009)c=mix(transmit(farGas,c),c,smoothstep(.0001,.009,abs(sn)));
  c=foreground(c,sn,b);
+ // Preserve the real foreground crossing. Only extinguish the dim
+ // diffuse veil deep inside the shadow, away from the disc plane.
+ float umbra=(1.-smoothstep(-.33,-.011,d))*smoothstep(.053,.39,abs(xy.y));
+ float pathLight=dot(c,vec3(.33,.56,.11));
+ c*=1.-.86*umbra*(1.-smoothstep(.0004,.024,pathLight));
  float fore=(1.-behind)*(1.-intervening);
  c=c*(1.-fore*globe.a)+globe.rgb*fore;
- frag=vec4(min(c,vec3(48.)),1.);
+ // Preserve channel ratios before the glow pyramid. Compress the
+ // extreme tail smoothly instead of clipping R, G and B separately.
+ c=clamp(c,vec3(0.),vec3(60000.));
+ float peak=max(c.r,max(c.g,c.b));
+ float excess=max(0.,peak-24.);
+ float radianceMax=min(peak,24.)+18.*log(1.+excess/18.);
+ frag=vec4(c*(radianceMax/max(.000001,peak)),1.);
+#endif
+
 #endif
 
 #else
@@ -4149,6 +4761,7 @@ vec2 parcel(float az,float l,float h){
  // Advect the current density cache back to the local emission phase.
  return vec2(az+lag*.0123*exp(-1.5*l)+.009*h,(l+1.735+.077*h)/3.36);
 }
+uniform sampler2D fronts;
 float illumination(vec4 flux,float h){
  float x=abs(h);
  return mix(mix(flux.r,flux.g,smoothstep(0.,.53,x)),flux.b,smoothstep(.53,1.23,x));
@@ -4160,7 +4773,8 @@ vec3 photosphere(vec3 old,float az,float l,float lod,float g,float source,float 
  vec4 f=textureLod(volume,p,lod);
  vec4 env=textureLod(bounce,p,0.);
  float light=illumination(env,.31);
- float density=f.g;
+ vec4 wave=textureLod(fronts,p,lod+1.34);
+ float density=f.g*(1.+.44*wave.x-.36*wave.b);
  float tr=exp(-.42*density);
  float rim=f.a*(.15+.85*f.b);
  float bright=.33+.67*f.r+.55*f.b;
@@ -4168,7 +4782,21 @@ vec3 photosphere(vec3 old,float az,float l,float lod,float g,float source,float 
  float reflection=(1.-tr)*light*(.017+.174*rim)*source;
  vec3 ember=thermal(g*(temp+265.*sqrt(f.r)));
  vec3 soft=thermal(g*(temp*.86+173.*rim));
- return old*(.21+tr*bright)+emission*ember+soft*reflection;
+ // Adjacent knots illuminate the optically thick edge of a cold stream.
+ float bank=smoothstep(.14,1.33,density)*smoothstep(.12,.74,f.b);
+ float glaze=bank*light*rim*source/(1.+density);
+ float occult=exp(-.77*bank*min(density,2.6)*effects.x);
+ float shock=wave.y*(.34+.59*f.b+.21*rim);
+ float contrast=exp(1.19*wave.x+.75*wave.y-1.54*wave.z);
+ vec3 face=old*(.21+tr*bright)*occult+emission*ember+soft*(reflection+.36*glaze*effects.x);
+ vec3 edge=thermal(g*(temp+531.+293.*shock))*source*shock*(.18+.38*light)*tr;
+ // A crest carries heat through the gas instead of whitening the
+ // entire volume when it passes in front of another bright knot.
+ float channel=clamp(f.b*.67+f.a*.34,0.,1.);
+ float clear=exp(-.35*f.g);
+ vec3 luminous=face*contrast+edge;
+ float exposure=dot(luminous,vec3(.27,.62,.11));
+ return luminous*mix(1.,mix(.84+.56*channel,.51+.91*channel+.14*clear,smoothstep(.27,4.,exposure)),strandGain);
 }
 float grazingWeight(float elevation){return 1.-smoothstep(.106,.27,elevation);}
 // Integrate a tenuous, stratified atmosphere along the incoming ray.
@@ -4200,15 +4828,34 @@ vec4 atmosphere(float col,vec2 dir,float b,float sn,float cs,float lod){
  float jitter=.5;
  int N=int(counts.z);
  float visible=smoothstep(.002,.042,abs(sn));
- for(int i=0;i<N;i++){
+ // On the first quadrant u is monotone. Estimate the first possible
+ // near-side sample from the impact parameter, then verify the last
+ // skipped bin on the original ray table. No retained bin is shifted.
+ int first=clamp(int(clamp((.1*b-lo)/sweep,0.,1.)*float(N)),0,N);
+ if(first>0){
+   float checkT=lo+sweep*((float(first-1)+jitter)/float(N));
+   if(rayAt(col,checkT).r>1./9.6)first=0;
+   else if(first==N)return vec4(0.,0.,0.,1.);
+ }
+ // Height is a sinusoid on an arc shorter than pi. Between two
+ // positive heights its minimum lies at an endpoint (and likewise
+ // for the magnitudes of two negative heights). Include a guard band.
+ float lastT=lo+sweep*((float(N-1)+jitter)/float(N));
+ float lastH=(sn*cos(lastT)+dir.y*sin(lastT)*cs)/.044;
+ for(int i=first;i<N;i++){
   float t=lo+sweep*((float(i)+jitter)/float(N));
   vec2 veilRay=rayAt(col,t);
   float u=veilRay.r;
-  if(u<=1./9.6||u>=1./1.2)continue;
+  // The incoming orbit is monotone up to the end of this first quadrant.
+  if(u>=1./1.2)break;
+  if(u<=1./9.6)continue;
   float st=sin(t),ct=cos(t);
   float h=(sn*ct+dir.y*st*cs)/.044;
   // Zero geometric support: none of these samples emits or absorbs.
-  if(abs(h)>=1.87||ct<=0.)continue;
+  if(abs(h)>=1.87||ct<=0.){
+   if(min(h,lastH)>1.88||max(h,lastH)<-1.88)break;
+   continue;
+  }
   float r=1./u;
   emissionTime(veilRay);
   float speed=stamp*.00424;
@@ -4331,6 +4978,16 @@ vec4 corona(vec4 c,vec2 xy,vec2 dir,float col,float b,float sn,float cs,float lo
   float burn=(.14+.59*cells.r+.36*cells.b)*exp(-.51*cells.g);
   float rays=exp(-abs(delta)*15.)+.28*column+.52*gauss((delta+.069)/.021);
   float spindles=(.32+1.23*sq(cells.b))*(.138*rays+.023*curl);
+  // The shell is sampled in orbital phase and physical height.
+  // Filter the narrow cross-section in proportion to its projected
+  // width. No screen-space strokes or camera-dependent phase.
+  float zLane=h-.81*warp-.223*(archHeight-.74)-.073*whirl-.037*(field.a-.5)-.020*(wire.a-.5);
+  vec2 localThread=vec2(f+.237*j,.143*zLane+.1367*j);
+  float beamWidth=clamp(log2(2410./(cam.w*r)),.14,4.2);
+  vec4 strand=textureLod(strands,localThread,beamWidth);
+  float coreWeight=(.085+5.1*strand.r)*exp(-1.17*strand.g);
+  float heatLine=smoothstep(.12,.86,strand.r);
+  smoke*=mix(1.,.84+.68*strand.g,strandGain);
   float dry=lit*.85+.15;
   float thread=spindles*cells.r*(.56+min(cells.r,5.4)*.67)*dry*emit;
   // Single scattering of the inner disc by dilute, illuminated plasma.
@@ -4342,7 +4999,8 @@ vec4 corona(vec4 c,vec2 xy,vec2 dir,float col,float b,float sn,float cs,float lo
   float forward=.45+.55*abs(ct);
   float escaped=(1.-exp(-smoke))*irradiance*forward*luminous;
   scatter+=thermal((1860.+350.*cells.b)*g)*escaped*(.062+.76*lace)*dry;
-  glow=glow*exp(-smoke)+scatter;
+  vec3 accumulated=glow*exp(-smoke);
+  glow=scatter;
   glow+=thermal((heat+152.*sqrt(cells.r))*g)*(luminous*thread);
   wick*=burn;
   // Less active, cooler tongues curling back under individual strands.
@@ -4402,10 +5060,20 @@ vec4 corona(vec4 c,vec2 xy,vec2 dir,float col,float b,float sn,float cs,float lo
     float channel=gauss(wake/.48);
     float shield=belt*channel*pocket*(.042+.15*yarn.b+.11*cells.g);
     depth+=shield;
-    glow*=exp(-shield);
+    glow*=exp(-shield);accumulated*=exp(-shield);
     float hot=belt*channel*knots*(.062+1.5*sq(sq(yarn.g))+.21*cells.b)*(.23+cells.r)*(.21+.58*irradiance);
     glow+=thermal(g*(1610.+705.*yarn.g+473.*sqrt(hot)))*luminous*hot/(1.+.24*hot)*.28;
   }
+  // The luminous walls are part of this shell. Attenuate the
+  // previous shells on their cool side, then pass to the next radius.
+  float bundle=activation*gauss((r-2.61)/.86)*gauss(zLane/.81);
+  float current=(.11+.56*lit)*bundle*(.24+1.32*irradiance+.26*cells.b);
+  current*=exp(2.54*(crest.a-.53)+2.38*(tubes.r-.5)+1.6*(wire.a-.5));
+  vec3 coreLight=thermal(g*(1810.+620.*strand.b+780.*heatLine))*luminous*current;
+  vec3 mantle=glow*mix(1.,coreWeight,.89);
+  mantle+=coreLight*(.002+3.72*strand.r*strand.r*strand.r)*(.35+1.3*strand.a)*(.28+.81*cells.b+.33*wire.g+.47*field.g);
+  glow=accumulated*exp(-shade-.92*bundle*strand.g*strandGain)+mix(glow,mantle,strandGain);
+  depth+=.92*bundle*strand.g*strandGain;
     // Transient flux ropes. Two footpoints co-rotate at this shell's
   // orbital speed. The loop rises and cools over a finite lifetime.
   // Use ring-sector IDs only to seed events, never to cut a visible arc.
@@ -4417,13 +5085,13 @@ vec4 corona(vec4 c,vec2 xy,vec2 dir,float col,float b,float sn,float cs,float lo
   float age=fract(life);
   float eruption=hash(vec2(31.*j+sector+3.,floor(life)));
   float activeArc=smoothstep(.08,.35,age)*(1.-smoothstep(.56,.94,age));
-  activeArc*=smoothstep(.37,.79,eruption)*gauss((r-2.44)/.89)*effects.x;
+  activeArc*=smoothstep(.24,.70,eruption)*gauss((r-2.44)/.89)*effects.x;
   activeArc*=activation*(1.-smoothstep(.12,.29,a));
   float sectorX=fract(orbit)-.5;
   if(activeArc>.0003&&abs(sectorX)<.46){
     float faceSign=seed>.5?1.:-1.;
-    float lift=.24+(.65+.78*eruption)*sq(sin(pi*age));
-    float width=.13+.17*seed;
+    float lift=.24+(.81+.89*eruption)*sq(sin(pi*age));
+    float width=.15+.20*seed;
     float wave=sin(3.7*sectorX+.18*stamp+j);
     float shearX=sectorX-(.042*wave+.025*(tubes.g-.5))*h;
     float arcX=shearX/width;
@@ -4442,10 +5110,20 @@ vec4 corona(vec4 c,vec2 xy,vec2 dir,float col,float b,float sn,float cs,float lo
     float thinGas=exp(-12.*abs(curve))*(.14+.63*wire.g);
     float coldGas=gauss((curve+.095)/.094)*activeArc*litSide*min(cells.g,1.4);
     float shroud=.31*coldGas+.22*activeArc*gauss(arcY/.31)*gauss(arcX/.96)*litSide;
+    // Shear the footpoints in opposite directions. An inner return
+    // strand trails the crest and darkens as its magnetic loop decays.
+    float current=sin(13.*arcX-5.*arcY-stamp*1.43+5.*field.a);
+    float sweep=curve+.142+.048*current-.031*sin(19.*arcX+1.12*stamp);
+    float split0=gauss(sweep/(wispSize*1.62));
+    float split1=gauss((sweep-.052+.033*current)/(wispSize*1.19));
+    float feet=gauss((abs(arcX)-.88)/.19)*gauss((arcY-.16)/.23);
+    float shock=drive*(.38+.98*wire.r)*(.58*split0+.31*split1)*.011/wispSize;
+    shroud+=.37*activeArc*litSide*gauss((sweep+.074)/.112)*(.36+cells.g);
     depth+=shroud;
     glow*=exp(-shroud);
     float fire=(flareLine+.48*thinGas)*drive*(.19+1.48*sq(wire.g)+.47*cells.b);
-    glow+=thermal((1870.+518.*eruption+585.*wire.g+273.*field.r)*g)*luminous*fire*.69;
+    glow+=thermal((1870.+518.*eruption+585.*wire.g+273.*field.r)*g)*luminous*(1.63*fire+shock);
+    glow+=thermal((2460.+1490.*age)*g)*luminous*drive*feet*(.23+wire.b);
   }
   depth+=shade;
   depth+=smoke;
@@ -4477,8 +5155,9 @@ const splitRays=gl.getParameter(gl.MAX_DRAW_BUFFERS)>=7 && gl.getParameter(gl.MA
 const sceneKerr=()=> (splitRays?'#define SHADE_RAYS\n':'')+sceneKerrBase();
 const raySource=()=> '#define TRACE_RAYS\n'+sceneKerrBase();
 const rayKeys=['path1','path2','insideGas','outsideGas','distant','planetHit','higher'];
-let paths,pathPass,polarProgram;
-const polarSource=()=>'#define POLAR_PASS\n'+sceneKerrBase();
+let paths,pathPass,materialPass;
+const materialSource=()=>'#define MATERIAL_PASS\n'+sceneKerr();
+
 function allocatePaths(w,h){
  const rows=Math.min(h,Math.max(64,Math.min(288,Math.floor(524288/w/2)*2)));
  const f=gl.createFramebuffer(), maps={},outputs=[];
@@ -4495,7 +5174,26 @@ function allocatePaths(w,h){
    maps[name]={tex};list.push({tex,f:name==='path1'?f:null});
  }
  gl.drawBuffers(outputs);
- return {f,w,h,rows,maps};
+ // Intermediate radiance uses full floats, without clipping HDR peaks.
+ const targets=[];
+ const tex=gl.createTexture(),dim=gl.TEXTURE_2D_ARRAY;
+ gl.bindTexture(dim,tex);
+ gl.texStorage3D(dim,1,gl.RGBA32F,w,rows,4);
+ gl.texParameteri(dim,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+ gl.texParameteri(dim,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+ const layers={layers:{tex,dim}};
+ for(let i=0;i<3;i++){
+   const fb=gl.createFramebuffer();
+   gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+   gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,tex,0,i);
+   if(!i){
+    gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,tex,0,3);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);
+   }
+   list.push({tex:i?null:tex,f:fb});
+   targets.push({f:fb,w,h});
+ }
+ return {f,w,h,rows,maps,layers,targets};
 }
 let rotating,classic,airRotating,airClassic,transport;
 const airSource=src=>'#define AIR_PASS\n'+src();
@@ -4679,6 +5377,8 @@ const strata=surface(Math.min(6144,gl.getParameter(gl.MAX_TEXTURE_SIZE)),1536);
  gl.deleteProgram(p);
 }
 const coast=program(`
+uniform vec4 terrainSteps;
+uniform float surveySteps;
 uniform sampler2D env,envLight,gas,flow,terrain,plates,weatherMap,relief;
 uniform vec4 eye,dim;
 uniform vec4 lamp;
@@ -4722,7 +5422,7 @@ vec3 mountain(vec4 hit,float az,float slope){
  vec3 normal=vec3(-hit.x,1.,-hit.y);
  vec3 N=normalize(normal+.54*(fleck.rgb-.5)+.39*(flake.bag-.5)+vec3(.063,.123,.038)*seam);
  float occ=1.,fill=1.,cavity=0.;
- for(int j=0;j<10;j++){
+ for(int j=0;j<int(terrainSteps.x);j++){
    float run=d*.00235*exp2(.93*float(j));
    float raise=(heightAt(p+sun.xz*run)-h)/run;
    occ=min(occ,1.-smoothstep(-.064,.13,raise-sun.y));
@@ -4812,7 +5512,7 @@ vec3 explorer(vec3 sky,vec2 q){
  vec3 d=localRay(vec3(0,0,1.),a,b,c);
  float h=0.,z=.28;
  vec3 p;
- for(int j=0;j<32;j++){
+ for(int j=0;j<int(surveySteps);j++){
  p=o+d*z;h=vehicle(p);z+=h*.89;
  if(h<.002||z>2.22)break;
  }
@@ -4849,6 +5549,9 @@ vec2 chart(vec3 n){return vec2(atan(n.x,n.y),asin(clamp(n.z,-1.,1.)));}
 vec2 cyclone(vec2 p,vec2 center,float radius,float hand,float time,out float ring,out float eyeMask){
  vec2 d=fract(p-center+.5)-.5;
  float r=length(d)/radius;
+ // Beyond the storm both the winding and central cut are exactly
+ // neutral, retain the very faint outer glow of the ring.
+ if(r>7.){ring=0.;eyeMask=1.;return p+d-d;}
  float pull=1.-smoothstep(.0,2.05,r);
  float phase=hand*(5.21/(.75+r)+.72*sin(.025*time))*pull;
  vec2 v=rot(phase)*d;
@@ -5007,7 +5710,7 @@ vec3 volcanicWorld(vec2 q,vec3 space){
  vec3 smoke=vec3(0.);
  float trans=1.;
  float flash=stormLight(c,time);
- for(int i=0;i<11;i++){
+ for(int i=0;i<int(terrainSteps.w);i++){
    float z=(10.5-float(i))/11.;
    vec2 tc=mix(loc,c,.061+.939*z);
    float h=weather(tc,lod);
@@ -5070,7 +5773,7 @@ vec3 fumarole(vec3 bg,float az,float slope){
  float glow=g(p.x/.021)*g(brim/.005)*(.12+2.18*flowRock.g*flowRock.a);
  vec3 sum=vec3(0.);
  float trans=1.;
- for(int i=0;i<7;i++){
+ for(int i=0;i<int(terrainSteps.y);i++){
   float z=(float(i)-3.)*.36;
   vec2 x=vec2(p.x+.25*(dx-p.x),p.y)+vec2(.137*z,-.0054*t+.038*z);
   vec4 a=textureLod(gas,x*1.65+.476,1.);
@@ -5127,7 +5830,7 @@ vec3 coastView(vec2 q,vec3 sky,out float lake){
    vec4 vap=textureLod(gas,pp+.67,.75);
    vec4 puff=textureLod(gas,pp*1.76+.058*(vap.rg-.5)+vec2(.22,-.00051*t),.54);
    float blanket=.55*vap.r+.41*puff.r+.14*(puff.g-.5);
-   for(int j=0;j<5;j++){
+   for(int j=0;j<int(terrainSteps.z);j++){
      float z=float(j)*.25;
      vec2 st=pp*vec2(2.97,6.4)+vec2(-.014*z,.021*z)+.028*puff.rb;
      vec4 grains=textureLod(gas,st,1.21);
@@ -5155,15 +5858,16 @@ void main(){
  vec2 q=uv+dim.zw/dim.xy;
  vec3 c=texture(env,uv).rgb;
  float lake=0.;
+ vec2 sight=q;
  if(setting<1.5){
    c=coastView(q,c,lake);
    // Render the ship into both the scene and the inverted view before
    // perturbing reflections with the wave field.
-   vec2 sight=q;
+
    if(lake>.5)sight.y=2.*eye.z-q.y-.019;
-   c=explorer(c,sight);
  }
- else c=explorer(volcanicWorld(q,c),q);
+ else c=volcanicWorld(q,c);
+ c=explorer(c,sight);
  frag=vec4(c,lake);
 }`);
 const marine=program(`
@@ -5283,6 +5987,334 @@ void main(){
  }
  frag=vec4(c,1.);
 }`);
+// Nox. A triangulated valley sampled at logarithmic distances.
+// Heights, camera and reflecting plane are all in the same world space.
+const noxRock=surface(2048,512);
+const uplift=program(`
+uniform sampler2D rng,gas;
+float sq(float a){return a*a;}
+float g(float x){return exp(-sq(x));}
+float noise2(vec2 p){
+ vec2 f=fract(p);
+ return textureLod(rng,(floor(p)+.5+f*f*(3.-2.*f))/256.,0.).r;
+}
+float striae(vec2 p){
+ float h=0.,a=.52,gate=1.;
+ for(int k=0;k<7;k++){
+   float n=sq(1.-abs(2.*noise2(p)-1.))*gate;
+   gate=.38+.62*min(1.,n*2.2);
+   h+=n*a;
+   p=mat2(1.85,.862,-.862,1.85)*p+7.365;
+   a*=.533;
+ }
+ return h;
+}
+// Asymmetric plates with steep scarps on one edge.
+float fin(vec2 at,float x,float y,float w,float d,float skew){
+ vec2 v=(at-vec2(x,y))/vec2(w,d);
+ float across=v.x+v.y*skew;
+ float z=length(vec2(across,v.y))+.64*across;
+ return max(0.,1.-z);
+}
+void main(){
+ float z=exp2(uv.y*7.8-1.82);
+ float u=(uv.x-.5)*3.64;
+ float t=log(z);
+ vec2 p=vec2(u,t);
+ vec4 m=textureLod(gas,p*.27+.06,.5);
+ vec4 b=textureLod(gas,p*.81-.61+.016*m.rg,.38);
+ vec2 f=p+.022*(m.rg-.5)+.004*(b.ra-.5);
+ float x=f.x,y=f.y;
+ float west=.32*fin(f,-.66,1.07,.14,.45,.45)+.16*fin(f,-.59,1.13,.092,.35,.48)
+          +.53*fin(f,-.782,.98,.125,.46,.54)+.31*fin(f,-.89,.87,.128,.39,.34)
+          +.26*fin(f,-.515,1.24,.062,.31,.41)+.165*fin(f,-.439,1.33,.051,.32,.41);
+ west+=.145*g((y-1.06+.51*(x+.7))/.39)*smoothstep(.35,.93,-x);
+ float east=.205*fin(f,.52,1.84,.085,.41,-.47)+.302*fin(f,.644,1.72,.118,.41,-.31)
+        +.162*fin(f,.42,1.77,.041,.24,-.46)+.431*fin(f,.83,1.57,.177,.63,-.48)
+        +.165*fin(f,.76,1.64,.075,.61,-.36);
+ east+=.12*smoothstep(.23,.96,x)*g((y-1.54)/.53);
+ float horizon=.04+.062*smoothstep(.0,.64,abs(x-.11));
+ float far=horizon*g((y-3.43-.18*sin(x*7.))/.36)+.12*g((y-2.86)/.32)*g((x+.285)/.136);
+ float serration=striae(f*vec2(17.,5.3));
+ float ridge=g((y-2.38+.31*x+.064*sin(11.*x))/.28);
+ float teeth=smoothstep(.058,.41,abs(x+.056));
+ float mid=ridge*(.035+.101*teeth+.064*g((x-.275)/.071)+.057*g((x+.373)/.065));
+ float top=.21*fin(f,-.543,1.44,.036,.32,.24)+.29*fin(f,-.685,.96,.06,.23,.41);
+ float farNeedle=.24*fin(f,.367,2.08,.044,.25,.26)+.113*fin(f,.306,2.18,.027,.15,.26);
+ float wall=west*.91+top+east*.62+mid*.81+far*.96+farNeedle;
+ float folds=striae(vec2(u*51.+t*8.,t*12.)+2.24*m.rg);
+ float sharp=striae(vec2(u*124.+t*16.,t*47.)+.23*b.rg);
+ float large=striae(f*vec2(5.8,2.37)+4.84);
+ float h=wall*(.47+.244*large+.101*serration+.046*folds+.011*sharp);
+ h+=.031*(m.r-.53)+.012*(b.r-.52)-.009;
+ // Broken foreground shelves step out over the frozen basin.
+ float ledge=.23*g((y+.09+.25*sin(6.*x))/.4)*smoothstep(.4,1.,abs(x+.06))
+             +.24*g((y-.32-.17*cos(11.*x))/.41)*smoothstep(.49,1.,abs(x-.05));
+ h+=ledge*(.39+.24*large+.11*serration+.056*folds);
+ float scree=.017*g((y-.63-.18*sin(7.*x))/.36)*smoothstep(.11,.49,abs(x+.09));
+ h+=scree*(.26+1.08*large+.34*folds);
+ float cut=sin(213.*h+17.*u+2.*large+1.82*serration);
+ h+=.00022*cut*smoothstep(.006,.065,h);
+ h+=.0014*(sharp-.3);
+ frag=vec4(h*z,large,serration,folds);
+}`);
+pass(uplift,noxRock,{gas:atlas,rng:noise});
+gl.deleteProgram(uplift);
+const ridgeGeometry=gl.createProgram();
+gl.attachShader(ridgeGeometry,shader(gl.VERTEX_SHADER,`#version 300 es
+precision highp float;
+precision highp sampler2D;
+uniform sampler2D rock;
+uniform vec4 camera;
+uniform vec4 view;
+out vec4 facet;
+void main(){
+ int row=gl_InstanceID/2;
+ bool invert=gl_InstanceID%2==1;
+ ivec2 id=ivec2(gl_VertexID/2,511-row-(gl_VertexID%2));
+ vec2 q=(vec2(id)+.5)/vec2(2048.,512.);
+ float z=exp2(q.y*7.8-1.82);
+ float u=(q.x-.5)*3.64;
+ float h=texelFetch(rock,id,0).r;
+ vec2 du=vec2(1./2048.,0.),dv=vec2(0.,1./512.);
+ float hx=(textureLod(rock,q+du,0.).r-textureLod(rock,q-du,0.).r)/(z*.00355469);
+ float hz=(textureLod(rock,q+dv,0.).r-textureLod(rock,q-dv,0.).r)/(z*.021119)-u*hx;
+ facet=vec4(hx,hz,invert?-z:z,h);
+ float depth=z-camera.z;
+ float lateral=u*z-camera.x-camera.w*depth;
+ float rise=(invert?-h:h)-camera.y;
+ gl_Position=vec4(2.*lateral*view.z/view.x,2.*rise*view.z+(2.*view.y-1.)*depth,0.,depth);
+}`));
+gl.attachShader(ridgeGeometry,shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+in vec4 facet;
+out vec4 frag;
+void main(){if(facet.w<=0.)discard;frag=facet;}`));
+gl.linkProgram(ridgeGeometry);
+if(!gl.getProgramParameter(ridgeGeometry,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(ridgeGeometry));
+let valleyMesh,meshKey='',iceVars;
+function noxView(w,h,jx,jy,pose){
+ const {r,angle,ox,oy,yaw}=pose;
+ const aspect=w/h;
+ const lens=Math.min(1.18,Math.max(.32,aspect*.54))*Math.pow(s.zoom/1.25,.27);
+ const camera=[.137*Math.sin(yaw),.212+.055*Math.sin((s.pitch-5.2)*rad),.105*Math.tanh(Math.log(s.zoom/1.25)),.15*Math.sin(yaw)+.095*Math.tanh(2.95*(.008-s.x))];
+ const view=[aspect,s.horizon,lens,s.time];
+ if(!valleyMesh||valleyMesh.w!==w||valleyMesh.h!==h){
+  if(valleyMesh){gl.deleteTexture(valleyMesh.tex);gl.deleteFramebuffer(valleyMesh.f)}
+  valleyMesh=surface(w,h);meshKey='';
+ }
+ const key=[...camera,...view.slice(0,3)].join('/');
+ if(meshKey!==key){
+  gl.useProgram(ridgeGeometry);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,valleyMesh.f);gl.viewport(0,0,w,h);
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,noxRock.tex);
+  gl.uniform1i(gl.getUniformLocation(ridgeGeometry,'rock'),0);
+  gl.uniform4fv(gl.getUniformLocation(ridgeGeometry,'camera'),camera);
+  gl.uniform4fv(gl.getUniformLocation(ridgeGeometry,'view'),view);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4096,1022);
+  meshKey=key;
+ }
+ const light=[(ox+1.036*r*Math.cos(angle))/w,(oy+1.036*r*Math.sin(angle))/h,ox/w,oy/h];
+ iceVars={camera,view,light};
+ pass(valley,landscape,{env:backdrop,hazeMap:list[5],relief:noxRock,terrain:valleyMesh,gas:atlas,flow},iceVars);
+}
+
+const noxCommon=`
+uniform sampler2D gas,flow;
+uniform vec4 camera,view,light;
+float sat(float t){return clamp(t,0.,1.);}
+float g(float x){return exp(-x*x);}
+vec2 ray(vec2 st){return (st-vec2(.5,view.y))*vec2(view.x,1.)/view.z+vec2(camera.w,0.);}
+`;
+const valley=program(noxCommon+`
+uniform sampler2D env,hazeMap,terrain,relief;
+vec2 groundUV(vec2 p){return vec2(p.x/(3.64*p.y)+.5,(log2(p.y)+1.82)/7.8);}
+float heightAt(vec2 p){return textureLod(relief,groundUV(p),0.).r;}
+vec3 basalt(vec4 face,vec2 dir,vec3 sun,vec3 lamp){
+ float h=face.w,z=abs(face.z);
+ vec2 p=vec2(camera.x+dir.x*(z-camera.z),z);
+ vec3 v=normalize(vec3(-dir.x,((face.z<0.?-1.:1.)*camera.y-h)/(z-camera.z),-1.));
+ vec3 N=normalize(vec3(-face.x,1.,-face.y));
+ vec4 mineral=textureLod(relief,groundUV(p),0.);
+ float level=clamp(log2(552.*z/(float(textureSize(env,0).y)*view.z)),0.,6.);
+ vec2 st=vec2(.407*p.x-.27*p.y+.102*h,.226*h+.112*p.x+.138*p.y);
+ vec4 slabs=textureLod(gas,st*.49,level+.4);
+ vec4 rift=textureLod(flow,st*.795+.012*slabs.gr,level-.34);
+ vec4 grit=textureLod(gas,st*2.35+.04*rift.rg,level+.28);
+ float bands=sin(157.*(h+.17*p.x-.09*p.y)+2.7*slabs.r+.7*rift.g);
+ float cleft=smoothstep(.38,.83,rift.b+.22*grit.r+.03*bands);
+ vec3 normal=normalize(N+.58*(grit.rag-.5)+.46*(rift.rag-.5)+(.055*bands)*vec3(.2,1.,-.1));
+ // Differential detail in the rock face follows folded bedding planes.
+ vec2 stratum=vec2(.35*p.x-.264*p.y+.068*h,h*.28+.036*p.x+.021*p.y);
+ vec4 fault=textureLod(gas,stratum*1.13+.035*slabs.rg,level-.39);
+ vec4 shards=textureLod(flow,vec2(stratum.x*.77,stratum.y*1.95)+.076*fault.rg,level-.47);
+ vec4 ash=textureLod(gas,vec2(stratum.x*3.2,stratum.y*7.)+.031*shards.ga,level+.36);
+ vec3 chip=normalize(vec3(1.27*(shards.r-.5)+.91*(grit.g-.5),.74*(fault.g-.48)+.97*(shards.a-.51),-.26));
+ normal=normalize(normal+.37*chip+.35*(ash.gra-.5));
+ float shade=1.,cavity=0.,bounce=1.;
+ vec3 secondary=normalize(vec3(-.76,.29,.76));
+ for(int i=0;i<12;i++){
+   float run=z*.00195*exp2(float(i)*.94);
+   float k=(heightAt(p+sun.xz*run)-h)/run;
+   shade=min(shade,smoothstep(-.086,.19,sun.y-k));
+   if(i%2==0){
+     float other=(heightAt(p+secondary.xz*run)-h)/run;
+     bounce=min(bounce,smoothstep(-.115,.18,secondary.y-other));
+     cavity+=.055*sat(other);
+   }
+   cavity+=.042*sat(k);
+ }
+ float rim=pow(1.-sat(dot(v,normal)),3.);
+ float lambert=sat(dot(normal,sun));
+ float frost=smoothstep(.59,1.18,normal.y+.77*(slabs.g-.5)+.49*(rift.a-.53))*(.29+.71*smoothstep(.1,.41,h));
+ float quartz=(.25+mineral.a+.43*grit.g+.37*rift.g+.038*bands)*(1.-.68*cleft);
+ quartz*=clamp(.78+1.53*(fault.r-.42)+.99*(shards.a-.49)+1.06*(ash.r-.44)+.51*shards.b,.21,1.97);
+ vec3 rock=mix(vec3(.032,.037,.049),vec3(.102,.112,.135),frost);
+ float wet=exp(-h*14.);
+ float sky=sat(.46+.54*normal.y);
+ vec3 ambient=vec3(.089,.17,.312)*sky*(1.-cavity);
+ vec3 H=normalize(sun+v);
+ float spec=pow(sat(dot(H,normal)),mix(23.,136.,wet));
+ vec3 c=rock*quartz*(ambient+.36*bounce*sat(dot(secondary,normal))*vec3(.74,.46,.27));
+ c+=lamp*shade*(rock*lambert*quartz*(1.12+1.27*frost)+spec*(.036+.12*rim+.24*wet));
+ c+=vec3(.012,.026,.052)*rim*sky*(.56+.61*rift.g)*(1.-cavity);
+ c*=1.-.39*wet;
+ return c;
+}
+void main(){
+ vec4 face=texelFetch(terrain,ivec2(gl_FragCoord.xy),0);
+ bool basin=uv.y<view.y&&face.z<=0.;
+ vec2 st=vec2(uv.x,basin?2.*view.y-uv.y:uv.y);
+ vec2 d=ray(st),ls=ray(light.xy);
+ vec3 sun=normalize(vec3(ls.x,clamp(ls.y,.052,.89),1.));
+ vec3 key=textureLod(hazeMap,clamp(light.xy,.03,.97),0.).rgb;
+ float inFrame=1.-smoothstep(.46,.79,max(abs(light.x-.5),abs(light.y-.5)));
+ vec3 lamp=vec3(.57,.29,.115)+min(sqrt(max(vec3(.0),key)),vec3(2.1))*.81*inFrame;
+ vec3 c=textureLod(env,clamp(st,0.,1.),0.).rgb;
+ if(st.y>1.)c=mix(c,textureLod(hazeMap,vec2(st.x,.97),0.).rgb*.22,smoothstep(1.,1.06,st.y));
+ bool rock=abs(face.z)>.01;
+ if(rock)c=basalt(face,d,sun,lamp);
+ // Dust hangs in separate valley basins and drifts below the summits.
+ float z=rock?abs(face.z):80.;
+ float elev=rock?max(0.,face.w/z):max(0.,d.y);
+ float t=view.w;
+ float keyFall=g((d.x-ls.x)/.41)*smoothstep(-.34,.1,ls.y);
+ float back=g((d.x-ray(light.zw).x)/.7);
+ float fog=1.-exp(-.058*z);
+ float low=exp(-8.5*elev);
+ vec3 veil=mix(vec3(.061,.109,.193),vec3(.49,.208,.077),.15*back+.67*keyFall);
+ float density=fog*(.24+.76*low);
+ if(!rock)density*=exp(-elev*8.);
+ vec2 p=vec2(d.x*.29,elev*1.41)+vec2(-t*.0012,.245);
+ vec4 roll=textureLod(gas,p+vec2(.074*log(z),.0),.664);
+ vec4 dust=textureLod(gas,vec2(p.x*2.1,p.y*2.77)+.054*roll.rg+vec2(.0008*t,-.00041*t),.9);
+ float plume=smoothstep(.26,.85,.56*roll.r+.38*dust.r+.21*dust.g);
+ float cloud=exp(-elev*19.)*plume;
+ density=sat(density+.48*cloud*smoothstep(.65,5.,z));
+ float path=atan(d.x-ls.x,max(.05,ls.y-d.y));
+ float shaft=textureLod(gas,vec2(.183*path+t*.00049,.42),2.).r;
+ vec3 mist=veil*(.36+.36*plume+.29*low);
+ mist+=lamp*(.091+.39*keyFall)*(.55+1.26*shaft)*cloud;
+ if(!rock){
+   float haze=exp(-max(d.y,0.)*6.9);
+   c*=exp(-haze*(1.01+plume));
+   c+=haze*(lamp*(.009+.071*keyFall)+vec3(.001,.004,.012));
+ }
+ // Low, wind-driven streamers follow the breaks between ridge lines.
+ float swath=exp(-max(.0,elev)*31.)*smoothstep(1.,5.,z);
+ if(swath>.001){
+   vec2 v=vec2(.49*d.x-t*.0023,.32+elev*6.3+.017*roll.r);
+   vec4 a=textureLod(gas,v,.77);
+   vec4 b=textureLod(gas,v*2.72+.038*a.rg-vec2(.0011*t,0.),1.06);
+   float iceDust=smoothstep(.33,.87,.38*a.g+.59*a.r+.27*(b.r-.4));
+   float mistLight=.45*iceDust*swath;
+   mist+=mistLight*(vec3(.028,.046,.081)+lamp*(.031+.15*keyFall));
+   density=sat(density+.20*iceDust*swath);
+ }
+ c=mix(c,mist,density);
+ c+=vec3(.16,.073,.026)*keyFall*exp(-elev*8.)*fog*(.4+.85*shaft);
+ frag=vec4(c,basin?1.:0.);
+}`);
+
+const ice=program(noxCommon+`
+uniform sampler2D mirror;
+vec2 randomPoint(vec2 p){
+ vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+ q+=dot(q,q.yzx+33.33);
+ return fract((q.xx+q.yz)*q.zy);
+}
+// Bisectors have finite width in ground units. The nearest and runner-up
+// sites define both the crack and the tilt of each individual ice pan.
+vec4 splitPlate(vec2 p){
+ vec2 id=floor(p),v=fract(p);
+ vec2 nearest=vec2(0.),second=vec2(0.),seed=vec2(0.);
+ float d=10.,e=10.;
+ for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+   vec2 cell=vec2(i,j),rnd=randomPoint(id+cell);
+   vec2 a=cell+.11+.78*rnd-v;
+   float k=dot(a,a);
+   if(k<d){e=d;second=nearest;d=k;nearest=a;seed=rnd;}
+   else if(k<e){e=k;second=a;}
+ }
+ return vec4(.5*(e-d)/max(.01,length(second-nearest)),seed,sqrt(d));
+}
+void main(){
+ vec4 src=textureLod(mirror,uv,0.);
+ if(src.a<.5){frag=vec4(src.rgb,1.);return;}
+ vec2 dir=ray(uv);
+ float z=min(85.,camera.y/max(.0001,-dir.y));
+ vec2 p=camera.xz+z*vec2(dir.x,1.);
+ float pix=1./(view.z*float(textureSize(mirror,0).y));
+ float fp=pix*z*z/camera.y;
+ float mip=clamp(log2(1.+51.*fp),0.,8.);
+ vec4 dust=textureLod(gas,p*vec2(.216,.128)+.723,mip);
+ vec4 grain=textureLod(gas,p*vec2(1.73,2.37)+.021*dust.rg,mip+.31);
+ vec4 flowRock=textureLod(flow,p*vec2(.27,.71)+.01*dust.gb,mip+.78);
+ vec2 v=p+.076*(dust.rg-.5)+.025*(grain.rg-.5);
+ vec4 plate=splitPlate(v*vec2(6.81,7.25));
+ vec4 small=splitPlate(v*vec2(19.9,16.1)+.05*flowRock.ra);
+ float taper=1.-smoothstep(.017,.094,fp);
+ float frost=smoothstep(.34,.8,.41*dust.r+.53*flowRock.r+.19*grain.r);
+ float fault=plate.x;
+ float ridge=g(fault/.028)*taper;
+ float cracks=g(fault/(.003+fp*1.35))*.003/(.003+fp*1.35)*taper;
+ cracks+=.42*g(small.x/(.004+fp*4.))*.004/(.004+fp*4.)*taper;
+ float rim=smoothstep(.33,.74,flowRock.a+.21*grain.g);
+ vec2 tilt=taper*(plate.yz-.5)*.016;
+ tilt+=((dust.rg-.5)*.015+(grain.rg-.5)*.034+(flowRock.ag-.5)*.022)*(.36+1.84*frost);
+ tilt+=(flowRock.rg-.5)*ridge*.11;
+ vec3 V=normalize(vec3(dir,1.));
+ vec3 N=normalize(vec3(-tilt.x,1.,-tilt.y));
+ vec3 R=reflect(V,N);
+ vec2 offset=(R.xy/max(.12,R.z)-vec2(dir.x,-dir.y))*vec2(1./view.x,-1.)*view.z;
+ vec2 axis=vec2(.0013,.005)*(.41+2.*frost+ridge)*view.z;
+ vec2 coord=uv+offset;
+ vec3 sky=textureLod(mirror,coord,0.).rgb*.32;
+ for(int i=1;i<=3;i++){
+   float t=float(i);
+   vec2 delta=axis*t;
+   sky+=(textureLod(mirror,coord-delta,0.).rgb+textureLod(mirror,coord+delta,0.).rgb)*(.18-.03333*t);
+ }
+ float facing=sat(dot(-V,N));
+ float fresnel=.137+.86*pow(1.-facing,3.4);
+ float strength=(1.12-.55*frost)*(.32+.68*grain.r+.48*flowRock.g);
+ // Ice diffuses the reflected key and retains fine trapped dust.
+ float power=dot(sky,vec3(.29,.57,.14));
+ float clear=1.-.32*frost;
+ vec3 c=sky*strength*fresnel*(.77+.23*clear)/(1.+power*.19);
+ c*=vec3(.84,.99,1.31);
+ c*=mix(.84,1.36,grain.r)*(.81+.35*dust.g);
+ float glow=g((uv.x-light.x)/.24);
+ vec3 frostColor=mix(vec3(.019,.062,.127),vec3(.168,.092,.062),glow);
+ c+=frostColor*(.063+.311*frost)*(.32+.74*dust.r+.35*grain.g);
+ c*=1.-.8*cracks;
+ c+=frostColor*(ridge*.032+cracks*.97)*rim;
+ c+=vec3(.024,.057,.105)*frost*taper*pow(flowRock.b,2.)*(.17+plate.z);
+ frag=vec4(mix(c,src.rgb*.59,smoothstep(5.,31.,z)),1.);
+}`);
+
+
 const blur=program(`
 uniform sampler2D src;
 uniform vec2 delta;
@@ -5369,19 +6401,51 @@ void main(){
  halo+=reflected*vec3(.057,.013,.003)*smoothstep(.2,1.6,y1);
  halo*=.24+.92*y0/(.27+y0)+.23*y1/(.39+y1);
  veil=mix(veil,halo+streak*.28,sensor);
- veil*=.92-.54*smoothstep(.74,4.14,zone);
+ veil*=.94-.68*smoothstep(.74,4.14,zone);
  // Compress the bright end using the local surround, not just the
  // sample. This preserves relative intensity within the hottest knots.
+ // Exposure fusion in linear light. Determine the short exposure
+ // from surrounding radiance, not from the isolated hottest pixel.
+ float shoulderLight=.42*y0+.38*zone+.20*y1;
+ float hotArea=smoothstep(.45,5.5,shoulderLight)*sensor;
  float knee=1.+.143*max(0.,y1-.65)+.066*max(0.,y0-1.23);
+ // At high powers leave a logarithmic margin for still hotter peaks.
+ float level=log2(1.+.27*shoulderLight);
+ float shortEV=.455*hotArea+.205*level*sensor;
+ float reliefFine=log2((raw+.21)/(dot(a0,luma)+.21));
+ float reliefMid=log2((dot(a0,luma)+.34)/(zone+.34));
+ float reliefWide=log2((zone+.45)/(y1+.45));
+ float weaveDetail=.33*clamp(reliefFine,-1.21,1.04)
+                  +.27*clamp(reliefMid,-1.18,1.04)
+                  +.14*clamp(reliefWide,-1.,1.);
+ float reserve=hotArea*smoothstep(.045,.91,raw);
+ base*=exp2(reserve*weaveDetail-shortEV);
+ // Hot light scatters less into adjacent dark lanes at short exposure.
+ veil*=exp2(-shortEV*.75);
  base/=knee;
  veil/=sqrt(knee);
- vec3 c=(base+params.x*veil)*params.y;
- if(params.z>.5){
-   float y=dot(c,vec3(.34,.51,.15));
-   vec3 ice=vec3(c.b*2.4,c.g*1.52,c.r);
-   vec3 pearl=mix(vec3(y),vec3(c.r*.85,c.g*1.43,c.b*3.5),.74);
-   c=params.z>1.5?ice:pearl;
- }
+ // Measure the incident flux at the widest bloom scale. Use a
+ // bounded log response to keep explicit exposure predictable.
+ float average=dot(a7,luma);
+ vec3 surround=texture(b7,vec2(.32,.34)).rgb+texture(b7,vec2(.68,.34)).rgb
+               +texture(b7,vec2(.32,.66)).rgb+texture(b7,vec2(.68,.66)).rgb;
+ float field=dot(surround*.25,luma);
+ float metering=log2(1.+.68*field+.45*average);
+ float adaptation=exp2(.15-.36*min(metering,2.38));
+ // Diffraction wings sample the same bright source at two radii.
+ vec2 ray=vec2(.017*texel.x/texel.y,.0038);
+ vec2 crossRay=vec2(-ray.y*texel.x/texel.y,.017);
+ vec3 spikes=texture(b2,uv+ray).rgb+texture(b2,uv-ray).rgb
+             +texture(b2,uv+crossRay).rgb+texture(b2,uv-crossRay).rgb;
+ vec3 hotWing=max(vec3(0.),spikes*.25-1.07);
+ vec3 aureole=max(air-.36*tail,vec3(0.))*vec3(.104,.075,.043);
+ float guard=mix(.32,1.,smoothstep(.001,.036,raw+.074*y0));
+ veil=mix(veil,guard*(veil*1.18+aureole+.022*hotWing+streak*.51),sensor);
+ vec3 c=(base+params.x*veil)*params.y*mix(1.,adaptation,sensor);
+ // Keep the two original colour profiles intact. For the other
+ // stocks, carry the local spectral ratio past the response curve.
+ float warmth=(c.r-c.b)/(.012+c.r+c.g+c.b);
+ if(params.z>1.5&&params.z<2.5)c=vec3(c.b*2.4,c.g*1.52,c.r);
  c*=1.-.48*dot(uv-.5,uv-.5);
  // Compress the highlights smoothly, retaining colour in the shoulder.
  vec3 x=max(c,vec3(0.))*vec3(1.42,1.42,1.48);
@@ -5401,9 +6465,52 @@ void main(){
  float saturation=smoothstep(.05,.9,lux)*(1.-smoothstep(1.2,4.5,lux));
  negative=mix(negative,vec3(dot(luma,negative)),.082*saturation);
  c=mix(c,negative,sensor*.87);
- float hot=smoothstep(2.,14.,raw/knee);
+ float hot=smoothstep(2.,14.,raw/knee*exp2(-shortEV));
  c=mix(c,vec3(1.,.999,.989),hot*mix(.34,.18,sensor));
- c=mix(c,vec3(dot(c,vec3(.22,.66,.12))),.046);
+ // Restore local separation in the upper shoulder. A bright filament
+ // keeps the white point while a dimmer crossing retains its tint.
+ float localEV=clamp(log2((raw+.3)/(shoulderLight+.3)),-1.7,1.7);
+ float center=dot(c,luma);
+ float brightMix=smoothstep(.59,.96,center)*hotArea;
+ float variation=.042*localEV+.027*weaveDetail;
+ float positive=max(.0,variation);
+ float negativeEV=min(.0,variation);
+ c+=brightMix*(negativeEV*c*vec3(.74,1.,1.13)
+       +(1.-c)*(1.-exp(-positive*7.)));
+ // A softer roll-off in the amber midtones leaves a hot white core.
+ float dark=1.-smoothstep(.005,.19,dot(c,luma));
+ c*=1.-sensor*dark*.28;
+ c=mix(c,vec3(dot(c,vec3(.22,.66,.12))),.037);
+ c*=mix(vec3(1.),vec3(1.035,.993,.964),sensor*(1.-smoothstep(.78,1.,c.r)));
+ // Grade after the film shoulder so narrow cores, low-light detail
+ // and the brightness hierarchy survive the change of palette.
+ if((params.z>.5 && params.z<1.5)||params.z>2.5){
+   const vec3 weights=vec3(.244,.661,.095);
+   float value=dot(c,weights);
+   float heat=clamp(value+.18*(.36-warmth),0.,1.);
+   float bright=smoothstep(.39,.98,heat);
+   vec3 tint;
+   if(params.z<1.5){
+     // Graphite shadows and cool silver with a faint warm reflection.
+     tint=mix(vec3(.72,.89,1.11),vec3(1.07,1.035,.98),smoothstep(.024,.74,heat));
+   }else if(params.z<3.5){
+     // Iron oxide, incandescent copper and a soft porcelain tip.
+     tint=mix(vec3(.87,.221,.143),vec3(1.,.563,.395),smoothstep(.015,.51,heat));
+     tint=mix(tint,vec3(1.,.847,.703),bright);
+   }else{
+     // Cool shadows, neutral mist and honey-coloured sunlit edges.
+     tint=mix(vec3(.488,.733,1.01),vec3(1.,.925,.795),smoothstep(.06,.48,heat));
+     tint=mix(tint,vec3(1.,.805,.545),smoothstep(.36,.69,heat));
+   }
+   tint=mix(tint,vec3(1.,.997,.987),smoothstep(.68,1.,value));
+   vec3 color=tint*(value/dot(weights,tint));
+   // Roll out chroma instead of clipping bright individual channels.
+   float peak=max(color.r,max(color.g,color.b));
+   float room=min(1.,max(.0,1.-value)/max(.00001,peak-value));
+   color=mix(vec3(value),color,room);
+   float coverage=smoothstep(.0,.046,value)*smoothstep(-.14,.11,warmth);
+   c=mix(c,color,coverage);
+ }
  float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
  frag=vec4((c+grain*mix(.015,.0075,sensor))*params.w,1.);
 }`);
@@ -5499,6 +6606,7 @@ function exposureFor(view,active){
  if(motion*r*s.shutter<.24&&Math.hypot(ox-p.pose[0],oy-p.pose[1],r-p.pose[2])<.4)return null;
  return {now:current.pose,prior:p.pose,delta:[da,dt,s.shutter,0],axes:[current.pitch,p.pitch,s.kerr?s.chi:0],moon:[moonCenter[0],moonCenter[1],s.moon]};
 }
+
 let list=[],full,backdrop,landscape,samples=0;
 function resize(w,h){
  for(let l of list){gl.deleteTexture(l.tex);gl.deleteFramebuffer(l.f);}
@@ -5529,17 +6637,31 @@ function frame(w,h){
  return {r,angle,moonCenter,yaw,ox:w*(cx+s.x+(.67-.08*portrait-cx)*s.follow)-s.follow*r*u,
  oy:h*(cy+s.y+(.57-cy)*s.follow)-s.follow*r*v};
 }
+// In the coastal view, rays below the horizon are replaced by rock
+// or sample the reflected sky above it. Only the lamp and high-sky
+// probes can reach below the horizon via the five-level light pyramid.
+// Propagate filter support back in normalized coordinates using the
+// actual level heights (also when the canvas size is odd).
+function hiddenSkyRows(h,lampY,shutter){
+ if(s.ground!==1&&s.ground!==3)return 0;
+ let support=1/list[5].h; // final bilinear lookup
+ for(let i=0;i<5;i++)support+=(1+2*.8)/list[i].h;
+ const light=Math.min(.945,Math.max(.015,lampY/h))-support;
+ // Keep bilinear neighbours, subpixel jitter and the shutter's
+ // largest offset (14 px * .495), with room for rounding.
+ const low=h*Math.min(s.horizon,light)-4-(shutter?8:0);
+ return Math.max(0,2*Math.floor(low/2));
+}
 function draw(keep=.86,pair=false,active=false){
  const {w,h}=full;
  const kerr=s.kerr&&s.chi!==0;
- const polar=kerr&&polarProgram&&Math.abs(Math.sin(s.pitch*rad))>.531;
- const scene=polar?polarProgram:kerr?(rotating??=program(sceneKerr())):(classic??=program(sceneClassic()));
+ const scene=kerr?(rotating??=program(sceneKerr())):(classic??=program(sceneClassic()));
  const air=kerr?(airRotating??=program(airSource(sceneKerrBase))):(airClassic??=program(airSource(sceneClassic)));
  const params=kerr?criticalCurve(s.chi,s.pitch*rad):null;
  updateGas(s.time);
  buildGasGrid(s.time,params||holePhysics(0));
  const view=frame(w,h),shutter=exposureFor(view,active);
- if(s.ground&&(shutter||s.ground===1)&&!landscape){landscape=surface(w,h);list.push(landscape)}
+ if(s.ground&&(shutter||s.ground===1||s.ground===3)&&!landscape){landscape=surface(w,h);list.push(landscape)}
  for(let sub=0;sub<(pair?2:1);sub++){
  if(sub)keep=.5;
  if(keep<=0)samples=0;
@@ -5553,28 +6675,49 @@ function draw(keep=.86,pair=false,active=false){
  samples++;
 
  let {angle,r,ox,oy,moonCenter,yaw}=view;
+ const hidden=hiddenSkyRows(h,oy+(s.ground===3?1.036:1.03)*r*Math.sin(angle),shutter);
+ if(hidden){
+   gl.enable(gl.SCISSOR_TEST);
+   gl.scissor(0,hidden,w,h-hidden);
+ }
  const output=s.ground?backdrop:full;
  const stage=shutter?(s.ground?landscape:backdrop):output;
- const inputs={lut:rays,gas:atlas,whorl:flow,crust:plates,turb:plasma,braids:threadsMap,volume:chart,bounce:lighting,returns:echoes,cells,litGas:illuminated,...(kerr?{criticalMap:rimMap}:{})};
- const vars={...(kerr?{hole:params.hole,constants:params.constants,ordersK:[2]}:{}),moonCenter,batch:[2,5,3,4],effects:[s.depth,s.deep,s.fine?2.:1.,(samples*.754877666)%1],cam:[s.pitch*rad,yaw,angle,r],frame:[w,h,ox+jx,oy+jy],spin:[s.time,s.glow,s.light],planet:[s.moon],counts:[7,14,28,6],events:[s.delay,s.activity,s.burst,s.azimuth]};
+ const inputs={strands,fronts,lut:rays,gas:atlas,whorl:flow,crust:plates,turb:plasma,braids:threadsMap,volume:chart,bounce:lighting,returns:echoes,cells,litGas:illuminated,...(kerr?{criticalMap:rimMap}:{})};
+ const vars={strandGain:[s.fibre],...(kerr?{hole:params.hole,constants:params.constants,ordersK:[2]}:{}),moonCenter,starCount:[9],batch:[2,5,3,4],effects:[s.depth,s.deep,s.fine?2.:1.,(samples*.754877666)%1],cam:[s.pitch*rad,yaw,angle,r],frame:[w,h,ox+jx,oy+jy],spin:[s.time,s.glow,s.light],planet:[s.moon],counts:[7,14,28,6],events:[s.delay,s.activity,s.burst,s.azimuth]};
  if(Math.abs(Math.sin(s.pitch*rad))<.53001)pass(air,transport,inputs,vars);
- if(splitRays&&kerr&&!polar){
+ if(splitRays&&kerr){
    paths??=allocatePaths(w,h);
    pathPass??=program(raySource());
-   const coeffs={gas:atlas,whorl:flow,turb:plasma,braids:threadsMap,volume:chart,bounce:lighting,litGas:illuminated,criticalMap:rimMap,transport,...paths.maps};
-   for(let y=0;y<h;y+=paths.rows){
+   materialPass??=program(materialSource());
+   const composite={gas:atlas,turb:plasma,cells,...paths.maps,...paths.layers,whorl:flow,volume:chart,criticalMap:rimMap,transport};
+   const coeffs={strands,fronts,gas:atlas,whorl:flow,turb:plasma,braids:threadsMap,volume:chart,bounce:lighting,litGas:illuminated,criticalMap:rimMap,transport,...paths.maps};
+   stripUnits=new Map();
+   // Preserve the original strip origins and derivative quads.
+   const start=paths.rows*Math.floor(hidden/paths.rows);
+   for(let y=start;y<h;y+=paths.rows){
+     const cut=Math.max(0,hidden-y);
+     if(cut)gl.scissor(0,cut,w,paths.rows-cut);
+     else if(y===start&&hidden)gl.disable(gl.SCISSOR_TEST);
      gl.disable(gl.BLEND);
      vars.bandY=[y];paths.dy=-y;
-     pass(pathPass,paths,inputs,vars);
+     pass(pathPass,paths,inputs,vars,y>start);
+     const n=Math.abs(Math.sin(s.pitch*rad))<.00901?3:2;
+     for(let o=0;o<n;o++){
+       const dst=paths.targets[o];
+       dst.dy=-y;vars.imageOrder=[o];
+       pass(materialPass,dst,coeffs,vars,y>start||o>0);
+     }
      if(accumulate&&!shutter)blendHistory();
-     gl.enable(gl.SCISSOR_TEST);gl.scissor(0,y,w,paths.rows);
-     pass(scene,stage,coeffs,vars);
+     gl.enable(gl.SCISSOR_TEST);gl.scissor(0,y+cut,w,paths.rows-cut);
+     pass(scene,stage,composite,vars,y>start);
      gl.disable(gl.SCISSOR_TEST);
    }
+   stripUnits=null;
  }else{
    if(accumulate&&!shutter)blendHistory();
    pass(scene,stage,{...inputs,transport},vars);
  }
+ if(hidden)gl.disable(gl.SCISSOR_TEST);
  if(shutter){
    if(accumulate)blendHistory();
    pass(shutterPass,output,{src:stage,lut:rays,criticalMap:rimMap},shutter);
@@ -5587,11 +6730,14 @@ function draw(keep=.86,pair=false,active=false){
    pass(blur,list[i],{src:prev},{delta:[.8/prev.w,.8/prev.h]});
  }
  const lens=.97*Math.min(1.3,Math.max(.44,w/h/1.55)),pan=Math.sin(yaw)*.21+Math.sin(s.time*.046)*.034;
- const coastVars={setting:[s.ground],eye:[s.time,pan,s.horizon,lens],dim:[w,h,-jx,-jy],lamp:[(ox-w*.5+r*1.03*Math.cos(angle))/(h*lens)+pan,(oy/h-s.horizon+1.03*r/h*Math.sin(angle))/lens,r/h,s.ship]};
+ const coastVars={surveySteps:[32],terrainSteps:[10,7,5,11],setting:[s.ground],eye:[s.time,pan,s.horizon,lens],dim:[w,h,-jx,-jy],lamp:[(ox-w*.5+r*1.03*Math.cos(angle))/(h*lens)+pan,(oy/h-s.horizon+1.03*r/h*Math.sin(angle))/lens,r/h,s.ship]};
  const scenery={env:backdrop,envLight:list[5],gas:atlas,flow,terrain:strata,relief:coastRelief,plates,weatherMap};
- if(ocean)pass(coast,landscape,scenery,coastVars);
+ if(s.ground===3){
+   noxView(w,h,jx,jy,view);
+ }else if(ocean)pass(coast,landscape,scenery,coastVars);
  if(samples>1&&keep>0){gl.enable(gl.BLEND);gl.blendColor(0,0,0,Math.min(keep,1.-1./samples));gl.blendFunc(gl.ONE_MINUS_CONSTANT_ALPHA,gl.CONSTANT_ALPHA)}
- if(ocean)pass(marine,full,{mirror:landscape,gas:atlas,terrain:strata},coastVars);
+ if(s.ground===3)pass(ice,full,{mirror:landscape,gas:atlas,flow},iceVars);
+ else if(ocean)pass(marine,full,{mirror:landscape,gas:atlas,terrain:strata},coastVars);
  else pass(coast,full,scenery,coastVars);
  }
  gl.disable(gl.BLEND);
@@ -5623,11 +6769,11 @@ for(const [key,p] of Object.entries(icons))if($(key))$(key).innerHTML=icon(p);
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const wrap=x=>x-360*Math.floor((x+180)/360);
 let saving=false,abort=false,deadline=0;
-let visible=true,playing=true,auto=false,active=0,scale=1,motion=null,dirty=true,settle=0;
+let visible=true,playing=true,auto=false,active=12,scale=1,motion=null,dirty=true,settle=0;
 let toastTimer,hintTimer,statsAt=0,count=0,previous=0,qualityTimer=0,slow=0,fast=0;
 function toast(msg){clearTimeout(toastTimer);$('toast').textContent=msg;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,2100)}
 function dismiss(){clearTimeout(hintTimer);$('hint').style.opacity=0}
-if(matchMedia('(pointer: coarse)').matches)$('hint').textContent='Drag, or pinch with two fingers to zoom';
+if(matchMedia('(pointer: coarse)').matches)$('hint').textContent='Drag to orbit or pinch to zoom';
 hintTimer=setTimeout(dismiss,5000);
 function fit(){
  if(saving)return;
@@ -5700,9 +6846,9 @@ $('sound').onclick=async()=>{
  master.gain.setTargetAtTime(soundOn?.285:0,ac.currentTime,soundOn?.85:.14);
  if(!soundOn)suspendTimer=setTimeout(()=>ac.suspend(),900);
  const b=$('sound');b.setAttribute('aria-pressed',soundOn);
- b.title=soundOn?'Turn off ambient sound (M)':'Turn on ambient sound (M)';b.setAttribute('aria-label',b.title);
+ b.title=soundOn?'Mute ambient sound (M)':'Enable ambient sound (M)';b.setAttribute('aria-label',b.title);
  b.innerHTML=icon(soundOn?icons.music:icons.sound);
- }catch{toast('Could not start sound')}
+ }catch{toast('Could not start audio')}
 };
 
 
@@ -5782,17 +6928,19 @@ let passage=false,passageTime=0;
 function transitYaw(){return 120.07+4.14*(s.kerr?s.chi:0)}
 function lensYaw(){return -28-2.09*(s.kerr?s.chi:0)}
 const views=[
- ['Last light',4.5,0,-4,1.63,.016,.111,1,.265],
- ['Low orbit',6.15,0,-30,1.34,.11,.126,2,.345],
- ['Deep space',6,0,0,1.08],
- ['Wide angle',8,0,33,.694,.04,.016],
- ['Portrait frame',6,0,0,1],
- ['Disk plane',1.1,-35,-14,.86],
- ['Pole',82,115,0,.72],
+ ['Last Light',4.5,0,-4,1.63,.016,.111,1,.265],
+ ['Low Orbit',6.15,0,-30,1.34,.11,.126,2,.345],
+ ['Deep Space',6,0,0,1.08],
+ ['Wide Angle',8,0,33,.694,.04,.016],
+ ['Portrait',6,0,0,1],
+ ['Disk Plane',1.1,-35,-14,.86],
+ ['Polar View',82,115,0,.72],
  ['Crescent',6,-19,-11,6.8],
- ['Storm eye',5,-13,-33,1.09,.142,.253,2,.547],
- ['Einstein ring',6,-28,-3,.586,.036,.018],
- ['Planet transit',15.4,124,-7,.762,.037,.045]
+ ['Eye of the Storm',5,-13,-33,1.09,.142,.253,2,.547],
+ ['Einstein Ring',6,-28,-3,.586,.036,.018],
+ ['Planet transit',15.4,124,-7,.762,.037,.045],
+ ['Black Hole',6.8,0,15,1.21,.012,.012],
+ ['Nox Valley',5.2,0,-40,1.136,.021,.122,3,.315]
 ];
 function updateView(){
  $('camera').innerHTML=icon(icons.view)+views[active][0]+icon(icons.up);
@@ -5801,6 +6949,7 @@ function updateView(){
 function preset(i,instant=false){
  panel();orbit(false);active=i;updateView();
  if(i===7||i===10)showPlanet();
+ if(i===11||i===12){s.moon=0;$('moon').checked=false;samples=0;previousExposure=null}
  if(i===10){
    passageTime=0;
    passage=!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5812,7 +6961,7 @@ function preset(i,instant=false){
  }
  if(i===9){
    views[i][2]=lensYaw();
-   if(s.deep<=0){s.deep=1;toast('Galaxies and dust on')}
+   if(s.deep<=0){s.deep=1;toast('Galaxies and dust enabled')}
  }
  const [,pitch,yaw,roll,zoom,x=0,y=0,ground=0,horizon=.244]=views[i];
  if(s.ground!==ground)instant=true;
@@ -5824,7 +6973,7 @@ function preset(i,instant=false){
  dirty=true;
 }
 views.forEach(([name],i)=>{
- let button=document.createElement('button');button.innerHTML='<span class="num">'+(i===9?'G':i===10?'L':('0'+(i+1)))+'</span>'+name;
+ let button=document.createElement('button');button.innerHTML='<span class="num">'+(i===9?'G':i===10?'L':i===11?'B':i===12?'N':('0'+(i+1)))+'</span>'+name;
  button.onclick=()=>preset(i);$('views').append(button)
 });
 $('reset').onclick=()=>preset(active);
@@ -5837,7 +6986,7 @@ function drawModelUI(){
  $('model').value=+s.kerr;
  $('chi').value=a;
  $('v_chi').textContent='a* = '+spinLabel(a);
- $('direction').textContent=a===0?'No spin · Schwarzschild':a>0?'Spinning with the disk':'Spinning against the disk';
+ $('direction').textContent=a===0?'No spin · Schwarzschild':a>0?'Spins with the disk':'Spins against the disk';
  $('innerR').textContent=R.toFixed(2)+' M';
  $('outerH').textContent=H.toFixed(2)+' M';
  $('swap').textContent=a===0?'Schwarzschild':'Kerr '+spinLabel(a);
@@ -5846,6 +6995,7 @@ function drawModelUI(){
 function changeModel(kerr,value,announce=false){
  if(saving||(!rotating&&classic&&kerr))return;
  s.kerr=kerr&&value!==0;
+ if(!s.kerr)loadClassic();
  if(kerr){s.chi=value;if(value!==0)lastNonzero=value}
  dirty=true;samples=0;previousExposure=null;
  drawModelUI();dismiss();
@@ -5863,25 +7013,25 @@ function compareVisuals(){
  if(saving)return;
  if(s.depth||s.deep){
    savedEffects=[s.depth,s.deep];s.depth=0;s.deep=0;
-   toast('Volume and distant sky off');
+   toast('Plasma depth and deep sky disabled');
  }else{
    [s.depth,s.deep]=savedEffects;
-   toast('Astra XI look');
+   toast('Astra XX visuals restored');
  }
  previousExposure=null;dirty=true;samples=0;updateInputs();
 }
 $('compareVisuals').onclick=compareVisuals;
-for(const key of ['depth','deep'])$(key).oninput=()=>{
- s[key]=+$(key).value;previousExposure=null;dirty=true;updateInputs();
+for(const key of ['depth','deep','fibre'])$(key).oninput=()=>{
+ s[key]=+$(key).value;previousExposure=null;samples=0;dirty=true;updateInputs();
 };
 function updateInputs(){
- for(const key of ['depth','deep']){
+ for(const key of ['depth','deep','fibre']){
    $(key).value=s[key];
    $('v_'+key).textContent=Math.round(s[key]*100)+'%';
  }
- $('effectText').textContent=s.depth||s.deep?'Turn both effects off':'Restore settings';
+ $('effectText').textContent=s.depth||s.deep?'Disable both effects':'Restore both effects';
 
- $('alt').hidden=$('vessel').hidden=!s.ground;
+ $('alt').hidden=!s.ground;$('vessel').hidden=!s.ground||s.ground===3;
  $('ship').checked=!!s.ship;
  $('horizon').value=s.horizon;
  $('v_horizon').textContent=Math.round(s.horizon*100)+'%';
@@ -5906,7 +7056,7 @@ function flare(){
  panel();dismiss();
  if(!s.activity){s.activity=1;$('activity').checked=true}
  if(!playing)$('play').click();
- if(s.time-s.burst<4.1){if(visible)toast('The previous flare is still running');return}
+ if(s.time-s.burst<4.1){if(visible)toast('A flare is already in progress');return}
  s.burst=s.time+.58;
  s.azimuth=-1.97-cameraRadians(s.yaw);
  dirty=true;
@@ -5927,17 +7077,17 @@ $('snap').onclick=async()=>{
  for(let i=0;i<n;i++){
    toast('Rendering frame  ·  '+(i+1)+' / '+n+'     ·     Esc to cancel');
    await nextFrame();
-   if(abort){toast('Capture cancelled');return}
+   if(abort){toast('Capture canceled');return}
    if(gl.isContextLost())throw Error();
    draw(i?1:0);
    gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
  }
  const blob=await new Promise(done=>canvas.toBlob(done,'image/png'));
  if(!blob)throw Error();
- if(abort){toast('Capture cancelled');return}
+ if(abort){toast('Capture canceled');return}
  const a=document.createElement('a'),url=URL.createObjectURL(blob);
- a.href=url;a.download='Astra-11-'+Date.now()+'.png';a.click();
- setTimeout(()=>URL.revokeObjectURL(url),30000);toast('PNG ready  ·  '+canvas.width+' × '+canvas.height);
+ a.href=url;a.download='Astra-20-'+Date.now()+'.png';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);toast('PNG saved  ·  '+canvas.width+' × '+canvas.height);
  }catch{toast('Could not create PNG')}
  finally{
  document.body.classList.remove('busy');$('ui').inert=!visible;
@@ -6002,11 +7152,11 @@ document.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
  if(saving){if(k==="escape")abort=true;e.preventDefault();return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
- if(e.target.matches('select,input')&&k!=='escape'&&k!==' '&&!['k','v','g','l'].includes(k))return;
+ if(e.target.matches('select,input')&&k!=='escape'&&k!==' '&&!['k','v','g','l','b','n'].includes(k))return;
  if(k==='escape'){stopTour();if(!visible)toggleUI();panel();document.activeElement?.blur();return}
  if(k===' '&&e.target.matches('button:focus-visible')&&e.target.id==='play')return;
  if(e.repeat&&!k.startsWith('arrow')&&!['+','-','='].includes(k))return;
- const actions={k:swapModel,g:()=>preset(9),l:()=>preset(10),v:compareVisuals,' ':()=>$('play').click(),e:flare,h:toggleUI,t:startTour,r:()=>preset(active),p:()=>$('snap').click(),m:()=>$('sound').click(),o:()=>$('auto').click(),f:()=>$('screen').click(),'?':()=>panel('help'),'+':()=>zoom(1.12),'=':()=>zoom(1.12),'-':()=>zoom(1/1.12)};
+ const actions={k:swapModel,g:()=>preset(9),l:()=>preset(10),b:()=>preset(11),n:()=>preset(12),v:compareVisuals,' ':()=>$('play').click(),e:flare,h:toggleUI,t:startTour,r:()=>preset(active),p:()=>$('snap').click(),m:()=>$('sound').click(),o:()=>$('auto').click(),f:()=>$('screen').click(),'?':()=>panel('help'),'+':()=>zoom(1.12),'=':()=>zoom(1.12),'-':()=>zoom(1/1.12)};
  if(actions[k])actions[k]();
  else if(/^[1-9]$/.test(k))preset(+k-1);
  else if(k.startsWith('arrow')){
@@ -6018,7 +7168,7 @@ document.addEventListener('keydown',e=>{
  dismiss();e.preventDefault();
 });
 document.addEventListener('visibilitychange',()=>{count=previous=0;statsAt=performance.now();dirty=true});
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Waiting for the graphics context')});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Waiting for the graphics context to recover')});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 // Do not alternate sample positions on consecutive drag frames just
 // because render time straddles the budget. Re-evaluate between motions.
@@ -6104,27 +7254,33 @@ function startSimulation(){
  clearTimeout(hintTimer);hintTimer=setTimeout(dismiss,5000);
  fit();statsAt=performance.now();tick(statsAt);$('loading').remove();
 }
+// Do not enqueue the optional model in front of the first interactive
+// frame. Its air and surface programs are only needed on first selection.
+let liveStartup=false;
+function loadClassic(){
+ if(!liveStartup||waitingForClassic||classic)return;
+ waitingForClassic=true;
+ const fail=()=>{waitingForClassic=false;changeModel(true,lastNonzero);toast('Could not load Schwarzschild')};
+ prepareScene(()=>airSource(sceneClassic),a=>{
+  airClassic=a;
+  prepareScene(sceneClassic,q=>{
+   classic=q;waitingForClassic=false;$('warming').hidden=true;
+   if(!s.kerr){dirty=true;previous=0}
+  },fail);
+ },fail);
+}
 function startup(){
+ liveStartup=true;
  prepareScene(sceneKerr,p=>{
    rotating=p;
-   if(extension){
-     waitingForClassic=true;
-     prepareScene(sceneClassic,q=>{
-       classic=q;waitingForClassic=false;$('warming').hidden=true;
-       // The normal program stays usable while the high-inclination
-       // specialization compiles. It is also the fallback for this path.
-       if(splitRays)prepareScene(polarSource,r=>{polarProgram=r},()=>{});
-       if(!s.kerr){dirty=true;previous=0}
-     },()=>{waitingForClassic=false;changeModel(true,lastNonzero);toast('Could not load Schwarzschild')});
-   }
    startSimulation();
  },()=>{
-   $('loading').textContent='Preparing Schwarzschild…';
+   $('loading').textContent='Loading Schwarzschild…';
    prepareScene(sceneClassic,p=>{
      classic=p;changeModel(false,0);
      $('holeOptions').hidden=$('swap').hidden=true;
-     startSimulation();toast('Kerr could not start. Schwarzschild is active.');
-   },()=>{$('loading').textContent='WebGL could not start. Check hardware acceleration.'});
+     startSimulation();toast('Could not load Kerr. Switched to Schwarzschild.');
+   },()=>{$('loading').textContent='WebGL could not start. Check your graphics acceleration settings.'});
  });
 }
 requestAnimationFrame(startup);
