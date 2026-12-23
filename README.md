@@ -3,6 +3,7 @@
 A single self-contained ~1.7 MB HTML file (WebGL 2, zero external libraries, textures, or audio files) built over 11 iterations with GPT-6.3 Astra, plus a lightweight ~82KB mobile edition (ASTRA II Mobile).
 
 ## Live Demos
+- **Desktop with Flight Mode (this version):** https://runtimeterror-dev.github.io/astra-11/
 - **Desktop (ASTRA XI — full Kerr & Schwarzschild):** https://userpx1.github.io/astra-11/
 - **Mobile (ASTRA II Mobile — lightweight touch edition):** https://userpx1.github.io/astra-11/mobile/
 
