@@ -34,6 +34,8 @@ Choose **Enter Flight Mode**, or press `Enter`, in any still view that offers it
 
 `Ctrl` also descends in full screen in Chrome and Edge. Elsewhere it is ignored, because `Ctrl+W` would close the tab.
 
+Boost drains while you use it, and then the engines have to cool. **Unlimited boost** in the pause menu switches both off, near the black hole too. It is off by default, and course times flown with it are kept apart from the others.
+
 **One world.** Nox is a whole planet of 400 km radius. The valley, the volcanic coast of Last Light, the oceans, the storm deck, Low Orbit, and the black hole share one set of coordinates, so you can fly between them without a cut. Above 60 km you can also fly right round the planet, with one short fade on the way. The pause menu also flies you to the place of any still view but Portrait.
 
 **How it works**

@@ -248,7 +248,7 @@ body:has(.panel:not([hidden])) #fly,.cinema #fly{display:none}
 <div id="hold" role="dialog" aria-label="Flight paused" hidden><section>
 <header><div><h2>Flight paused</h2><p>Everything waits until you resume.</p></div></header>
 <div><h3>Fly to</h3><div id="places" class="list"></div></div>
-<div><h3>Courses</h3><div id="courses" class="list"></div>
+<div><h3 id="boards">Courses</h3><div id="courses" class="list"></div>
 <h3>Sound</h3>
 <label>Sound in flight <input type="checkbox" id="f_sound"></label>
 <label for="f_master">Master volume <output id="v_f_master"></output><input type="range" id="f_master" min="0" max="1" step=".01"></label>
@@ -263,6 +263,7 @@ body:has(.panel:not([hidden])) #fly,.cinema #fly{display:none}
 <label for="f_sens">Mouse sensitivity <output id="v_f_sens"></output><input type="range" id="f_sens" min=".3" max="2.5" step=".05"></label>
 <label for="f_dist">Camera distance <output id="v_f_dist"></output><input type="range" id="f_dist" min="8" max="30" step=".5"></label>
 <label for="f_height">Camera height <output id="v_f_height"></output><input type="range" id="f_height" min="1.5" max="8" step=".1"></label>
+<label>Unlimited boost <input type="checkbox" id="f_endless"></label>
 <label>Invert mouse pitch <input type="checkbox" id="f_invert"></label>
 <label>Camera shake <input type="checkbox" id="f_shake"></label>
 <h3>More keys</h3>
@@ -7294,7 +7295,7 @@ const flight=(()=>{
 const best=(()=>{try{return JSON.parse(localStorage.getItem('astra-flight')||'{}')}catch{return {}}})();
 // Times flown on the first version's courses, which ran elsewhere, do not count.
 if(best.routes!==2){for(const k in best)if(k!=='prefs')delete best[k];best.routes=2}
-const prefs={sens:1,invert:0,shake:1,dist:13.5,height:3.1,scale:0,fps:0,sound:true,...best.prefs};
+const prefs={sens:1,invert:0,shake:1,endless:0,dist:13.5,height:3.1,scale:0,fps:0,sound:true,...best.prefs};
 const savePrefs=()=>{best.prefs=prefs;try{localStorage.setItem('astra-flight',JSON.stringify(best))}catch{}};
 // ---- Last Light. The coast of the first still view is a place on the planet.
 // Its rock follows the still view's own recipe, by bearing and distance from
@@ -17811,7 +17812,8 @@ function atThreshold(){
 // One step. What the hand asks for becomes a wanted motion over the map, that a push in the
 // axes of the craft, and that is cut to what the engines can still do.
 // How much boost the engines and the supply can still hold, of 100. None without an engine.
-const reserve=()=>100*smooth(.03,.75,abyss.power)*mix(.5,1,hurt.electric);
+// Unlimited boost, a switch in the menu, is full as long as one runs.
+const reserve=()=>prefs.endless?abyss.power>.04?100:0:100*smooth(.03,.75,abyss.power)*mix(.5,1,hurt.electric);
 function fallOn(dt,I){
  const c=craft,A=abyss,S=A.S,y=c.p[1],x0=c.p[0],z0=c.p[2],grip=A.grip,q=dt*A.slow/A.unit;
  const asked=c.asked=!!(I.go||I.stop||I.steer||I.lift||I.sink||I.boost||I.roll||I.hand);
@@ -19260,7 +19262,7 @@ function goTo(c,q,dt){
 }
 const STEERED=[[craft,'yaw','pitch'],[craft,'aimYaw','aimPitch']];
 function step(dt,I){
- const c=craft;
+ const c=craft;if(prefs.endless){c.energy=reserve();c.hot=false}
  if(trip.on){if(abyss.on)atThreshold();ride(dt,I);return}
  if(c.down<=0)atThreshold();
  if(abyss.on){fallOn(dt,I);return}
@@ -19910,19 +19912,20 @@ function burst(e){
  for(let i=0;i<6;i++)puff(e.p,along(base,away(),18+42*R()),{life:1.1+1.1*R(),from:.10,to:.05,r:3,g:1.1,b:.3,drag:.35,fall:17,trail:.012,shed:1});
 }
 // Courses: open loops of rings. None are required, and any can be ignored.
-const courses=[];let course=-1,gateAt=0,raceTime=-1;
+const courses=[];let course=-1,gateAt=0,raceTime=-1,raceFree=false; // raceFree: boost was unlimited in some part of this run
+const board=(c,free)=>c.name+(free?', unlimited boost':'');
 function chooseCourse(i){course=i;gateAt=0;raceTime=-1}
 function gatesPassed(){
- const c=courses[course];if(raceTime>=0)raceTime+=STEP;if(!c)return;
+ const c=courses[course];if(raceTime>=0){raceTime+=STEP;if(prefs.endless)raceFree=true}if(!c)return;
  const g=c.gates[gateAt];if(!g)return;
  const a=craft.last.p,b=craft.p,da=(a[0]-g.p[0])*g.z[0]+(a[1]-g.p[1])*g.z[1]+(a[2]-g.p[2])*g.z[2],db=(b[0]-g.p[0])*g.z[0]+(b[1]-g.p[1])*g.z[1]+(b[2]-g.p[2])*g.z[2];
  if(da*db>0||da===db)return;
  const t=da/(da-db),q=[0,1,2].map(i=>mix(a[i],b[i],t)-g.p[i]);if(len3(q)>g.r*1.12)return;
- if(gateAt===0)raceTime=0;
+ if(gateAt===0){raceTime=0;raceFree=!!prefs.endless}
  g.passed=clockNow;gateAt++;craft.energy=Math.min(100,craft.energy+22);if(craft.energy>38)craft.hot=false;
  if(gateAt===c.gates.length){
-  const old=best[c.name],record=old===undefined||raceTime<old;if(record){best[c.name]=raceTime;try{localStorage.setItem('astra-flight',JSON.stringify(best))}catch{}}
-  lost.push({type:'finish',time:raceTime,record,old});gateAt=0;raceTime=-1;
+  const name=board(c,raceFree),old=best[name],record=old===undefined||raceTime<old;if(record){best[name]=raceTime;try{localStorage.setItem('astra-flight',JSON.stringify(best))}catch{}}
+  lost.push({type:'finish',time:raceTime,record,old,free:raceFree});gateAt=0;raceTime=-1;
  }else lost.push({type:'gate'});
 }
 const clock=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
@@ -22825,6 +22828,7 @@ const wayOut=(()=>{
  const least=(r,h,L,T)=>{const q=at(r,h);return q.w*L+Math.sqrt(q.n2*(1+L*L/q.g+T*T/q.S))};
  // Thrust f, and f2 for the first tb of own time. mix: from straight out toward the way the hole turns.
  function out(r,h,p,E,L,T,f,f2,tb,mix){
+  if(tb===Infinity)f=f2;
   const o=kerr.outer,dr=Math.cos(mix),df=Math.sin(mix)*(Math.sign(kerr.a)||1);let t=0,low=r;
   const rate=(r,p,E,L,T,F)=>{
    const q=at(r,h),N=Math.sqrt(q.n2),G=(E-q.w*L)/N,k=Math.sqrt(q.D/q.S),wr=k*p,wf=L/Math.sqrt(q.g),d=wr*dr+wf*df,e=1e-4*r,j=F*d/(G+1),dL=Math.sqrt(q.g)*(F*df+j*wf);
@@ -22953,7 +22957,7 @@ const part=b=>b<.95?b.toFixed(2):Math.min(.999,b).toFixed(3);
 const core=()=>kerr.inner>.02?'inner horizon':'singularity';
 
 // ---- What the instruments know ----
-const burn=()=>craft.hot?0:craft.energy/8*abyss.slow/abyss.unit; // own time that boost still lasts
+const burn=()=>craft.hot||!craft.energy?0:prefs.endless?Infinity:craft.energy/8*abyss.slow/abyss.unit; // own time that boost still lasts
 // Asked once a frame: from this radius, could the craft still be turned? The answers close in on the line.
 function seekWay(dt){
  const A=abyss,f=FORCE*A.power;
@@ -23032,7 +23036,7 @@ function warnings(dt){
  const A=abyss,c=craft,p=A.power,ahead=A.gas.ahead?Math.max(...A.gas.ahead.slice(4)):0,on=A.on&&T.stage==='fly'&&G.k>.5,out=on&&!A.gone&&A.fate.in,s0=soon();
  const list=[
   ['turn',out&&!G.past&&G.fall>.05&&s0>0&&s0<5&&p>.04,'Last way out in '+Math.max(1,Math.ceil(s0))+' s. '+(A.free?'Engines on: V':(outward()?'Full thrust: W':'Brake now: S')+(c.hot||c.energy<4?'':' and Shift')),3,4.5],
-  ['hold',out&&!G.past&&A.hold>1&&p>.04,'Engines can no longer hold this height',3,4,A.hold<2&&!c.hot&&c.energy>4?'Boost still can, for '+Math.round(c.energy/8)+' s':''],
+  ['hold',out&&!G.past&&A.hold>1&&p>.04,'Engines can no longer hold this height',3,4,A.hold<2&&!c.hot&&c.energy>4?'Boost still can'+(prefs.endless?'':', for '+Math.round(c.energy/8)+' s'):''],
   ['none',out&&p<=.04,'No engine is left',3,3.5],
   ['heat',on&&A.gas.rho>.004&&G.mean>620&&G.hot>1050,'Hull heating '+G.side,2,3.4],
   ['tide',on&&A.pull>2.5,'Tide of '+Math.round(A.pull)+' g from end to end',2,3.4],
@@ -23521,7 +23525,8 @@ function drawLists(){
  $('respawn').textContent=!why?'Back to the start':abyss.gone&&!over?'On to the end':'Another craft on Nox';
  for(const e of document.querySelectorAll('#hold .row>kbd'))if(e.textContent==='R')e.previousSibling.data=$('respawn').textContent+' ';
  listing($('places'),places.map((p,i)=>{const d=gapTo(p.craft),near=i===here&&d<400+p.eye[1]*.3;return why?{name:p.name,note:i?p.note:'Another craft waits here',value:i?'':'new craft',off:i>0,go:()=>{pause(false);newCraft()}}:{name:p.name,note:p.note,value:near?'here':distance(d),on:trip.on&&trip.to===p,off:!near&&!!inGas(),go:()=>{pause(false);if(!near)travel(i)}}}),why?why+', so no trip can start.':inGas()&&inGas()+'.');
- listing($('courses'),[{name:'Free flight',note:'No clock and no route'},...courses].map((c,i)=>({name:c.name,note:c.note,value:best[c.name]?clock(best[c.name]):'',on:course===i-1,off:why&&!over,go:()=>{setCourse(i-1);pause(false)}})));
+ $('boards').textContent='Courses'+(prefs.endless?', with unlimited boost':'');
+ listing($('courses'),[{name:'Free flight',note:'No clock and no route'},...courses].map((c,i)=>({name:c.name,note:c.note,value:best[board(c,prefs.endless)]?clock(best[board(c,prefs.endless)]):'',on:course===i-1,off:why&&!over,go:()=>{setCourse(i-1);pause(false)}})));
 }
 // What the machine is doing right now, in words.
 function readings(){
@@ -23711,10 +23716,10 @@ function again(){
  const p=places[placeNear(craft.p)];restart(null,0,p);announce(p.name,'Back at the start');
 }
 $('respawn').onclick=()=>{again();pause(false)};
-for(const [id,key] of [['f_sens','sens'],['f_dist','dist'],['f_height','height'],['f_invert','invert'],['f_shake','shake']]){
+for(const [id,key] of [['f_sens','sens'],['f_dist','dist'],['f_height','height'],['f_endless','endless'],['f_invert','invert'],['f_shake','shake']]){
  const el=$(id),box=el.type==='checkbox',sync=()=>{const o=$('v_'+id);if(o)o.textContent=key==='sens'?prefs.sens.toFixed(2)+'×':prefs[key].toFixed(1)+' m'};
  if(box)el.checked=!!prefs[key];else el.value=prefs[key];sync();
- el.oninput=()=>{prefs[key]=box?+el.checked:+el.value;view.dist=prefs.dist;view.height=prefs.height;sync();savePrefs()};
+ el.oninput=()=>{prefs[key]=box?+el.checked:+el.value;view.dist=prefs.dist;view.height=prefs.height;sync();savePrefs();if(key==='endless')drawLists()};
 }
 view.dist=prefs.dist;view.height=prefs.height;
 
@@ -23809,11 +23814,11 @@ function drawHud(faint=0){
  }
  // Boost
  alpha(gauges.boost);
- const bw=Math.min(230,w*.26),bx=cx-bw/2,foot=footing(low),by=foot-7,e=c.energy/100;
+ const bw=Math.min(230,w*.26),bx=cx-bw/2,foot=footing(low),by=foot-7,free=prefs.endless&&c.energy>0,e=free?1:c.energy/100;
  g.fillStyle='rgba(255,238,219,.17)';g.fillRect(bx,by,bw,3);
  g.fillStyle=c.hot?(t%.4<.2?tone.hot:'#7a3b28'):c.boost>.4?'#fff':tone.gold;g.fillRect(bx,by,bw*e,3);
- g.fillStyle='rgba(255,238,219,.4)';g.fillRect(bx+bw*.38,by-2,1,7);
- text(c.hot?'COOLING':'BOOST',bx,by-9,10.5,c.hot?tone.hot:tone.soft,'left',1.8,600);text(Math.round(c.energy)+'%',bx+bw,by-9,11,c.hot?tone.hot:tone.pale,'right',0,400,mono);
+ if(!free){g.fillStyle='rgba(255,238,219,.4)';g.fillRect(bx+bw*.38,by-2,1,7)}
+ text(c.hot?'COOLING':'BOOST',bx,by-9,10.5,c.hot?tone.hot:tone.soft,'left',1.8,600);text(free?'UNLIMITED':Math.round(c.energy)+'%',bx+bw,by-9,free?10.5:11,c.hot?tone.hot:tone.pale,'right',free?1.2:0,free?500:400,free?undefined:mono);
  // Aim and momentum
  alpha(1);
  if(!c.down&&!trip.on&&tale.stage==='fly'){
@@ -23899,7 +23904,7 @@ function events(q){
   if(e.type==='trip'){$('brief').classList.add('gone');announce(e.to,'Autopilot. Steer at any time to take over');ping('trip')}
   if(e.type==='arrive'){announce(e.to,e.note);ping('arrive',{name:e.to})}
   if(e.type==='free'){tell('You have the craft');ping('free')}
-  if(e.type==='finish'){announce(clock(e.time),e.record?(e.old===undefined?'First time on the board':'New best, by '+(e.old-e.time).toFixed(2)+' s'):'Best is '+clock(e.old));ping('finish',{record:e.record})}
+  if(e.type==='finish'){const w=e.free?' with unlimited boost':'';announce(clock(e.time),e.record?(e.old===undefined?'First time'+(w||' on the board'):'New best'+w+', by '+(e.old-e.time).toFixed(2)+' s'):'Best'+w+' is '+clock(e.old));ping('finish',{record:e.record})}
  }
  const y=craft.p[1],at=y>1.2e6?5:y>180000?4:y>20000?3:y>4300?2:y>900?1:0;
  if(!trip.on){
