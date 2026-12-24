@@ -1,5 +1,19 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head>
+<script>
+(function(){
+  try {
+    var coarse = matchMedia('(pointer: coarse)').matches;
+    var narrow = Math.min(screen.width || 0, screen.height || 0) < 900;
+    if (!coarse && !narrow) return;
+    var path = location.pathname.replace(/index\.html$/, '');
+    if (!path.endsWith('/')) path += '/';
+    if (/\/mobile\/$/.test(path)) return;
+    location.replace(path + 'mobile/' + location.search + location.hash);
+  } catch (e) {}
+})();
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ASTRA XX • Black Hole</title>
 <meta name="description" content="ASTRA XX - Real-time WebGL 2 Kerr &amp; Schwarzschild black hole raytracer in a single ~1.7 MB HTML file with volumetric 3D plasma, volcanic coastline ocean reflections, and procedural Web Audio.">
 <meta property="og:type" content="website">

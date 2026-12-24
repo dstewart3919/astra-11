@@ -1130,13 +1130,12 @@ const BLOOM_LEVELS = 8;
 async function createRenderer(gl, onStatus) {
   const kit = createToolkit(gl);
   const maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE);
-  // Phones: a shorter lookup table and a 1024² gas atlas. The shaders sample
-  // both with filtering, so this is resolution, not a different model.
-  // A desktop opening this page keeps the full table.
-  const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
-  const columns = Math.min(phone ? 1280 : 4096, maxTexture);
-  const atlasSize = phone ? 1024 : 2048;
-  const bloomLevels = phone ? 5 : BLOOM_LEVELS;
+  // This file is the phone edition. Always build the small table and the
+  // small gas atlas. Filtering hides the lower resolution; startup does not
+  // wait on a 30MB table or a 2048² bake.
+  const columns = Math.min(768, maxTexture);
+  const atlasSize = 512;
+  const bloomLevels = 4;
 
   // Compile while the CPU integrates. finishProgram blocks only for whatever
   // is still left when the table is done.
@@ -1239,7 +1238,7 @@ return { createRenderer };
 const __device = (() => {
 // What the device is and how hard the renderer may push it.
 
-const isTouch = matchMedia('(pointer: coarse)').matches;
+const isTouch = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 900;
 
 // Phones get a much smaller pixel budget: the scene shader is heavy and
 // a hot phone throttles. Automatic quality then adapts from this start.
