@@ -495,7 +495,30 @@ function createToolkit(gl) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  return { program, texture, target, release, mipmap, pass };
+  // Submit a fragment compile and return immediately so the GPU can work
+  // while the CPU builds the light-path table.
+  function beginProgram(fragmentBody) {
+    const fragment = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(fragment, HEADER + fragmentBody);
+    gl.compileShader(fragment);
+    return fragment;
+  }
+  function finishProgram(fragment) {
+    if (!gl.getShaderParameter(fragment, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(fragment));
+    const handle = gl.createProgram();
+    gl.attachShader(handle, vertex);
+    gl.attachShader(handle, fragment);
+    gl.linkProgram(handle);
+    if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(handle));
+    const locations = new Map();
+    const locate = name => {
+      if (!locations.has(name)) locations.set(name, gl.getUniformLocation(handle, name));
+      return locations.get(name);
+    };
+    return { handle, locate };
+  }
+
+  return { program, beginProgram, finishProgram, texture, target, release, mipmap, pass };
 }
 return { UnsupportedError, createContext, createToolkit };
 })();
@@ -510,34 +533,48 @@ const __geodesics = (() => {
 
 const ROWS = 960;
 
-function traceGeodesics(columns = 4096) {
+// One column of the light-path table. Same integrator as before.
+function traceColumn(i, W, H, d, k, a, pair) {
+  const PI = Math.PI;
+  const t = (i + .5) / W * 4.4 - 2.2, b = Math.exp(t * Math.abs(t));
+  let u = 0, v = 1 / b, escape = 0;
+  for (let j = 0; j <= H; j++) {
+    a[j] = u;
+    if (u > 2.65 || u < -.1) continue;
+    // Runge–Kutta step of the orbit equation u'' = u(u/√3 − 1) in these units.
+    const f = u * (k * u - 1), m = u + v * d * .5 + f * d * d / 8, half = m * (k * m - 1);
+    const next = u + v * d + d * d * (f + 2 * half) / 6;
+    v += d * (f + 4 * half + next * (k * next - 1)) / 6;
+    if (next <= 0 && u > 0) escape = (j + u / (u - next)) * d;
+    u = next;
+  }
+  if (!escape && b > 1) escape = PI - 0.40023 - Math.log(b - 1);
+  const residue = b > 1 ? escape - PI + .84 * Math.log(1 - 1 / b) : 0;
+  for (let j = 0; j <= H; j++) {
+    const index = j * W + i;
+    pair[2 * index] = a[j];
+    pair[2 * index + 1] = residue;
+  }
+}
+
+// Yield every few columns so the loading label can paint and shader compiles can finish.
+function traceGeodesicsAsync(columns = 4096) {
   const PI = Math.PI, H = ROWS, W = columns;
   const a = new Float32Array(H + 1), pair = new Float32Array(W * (H + 1) * 2);
   const d = 3 * PI / H, k = 1 / Math.sqrt(3);
-  for (let i = 0; i < W; i++) {
-    const t = (i + .5) / W * 4.4 - 2.2, b = Math.exp(t * Math.abs(t));
-    let u = 0, v = 1 / b, escape = 0;
-    for (let j = 0; j <= H; j++) {
-      a[j] = u;
-      if (u > 2.65 || u < -.1) continue;
-      // Runge–Kutta step of the orbit equation u'' = u(u/√3 − 1) in these units.
-      const f = u * (k * u - 1), m = u + v * d * .5 + f * d * d / 8, half = m * (k * m - 1);
-      const next = u + v * d + d * d * (f + 2 * half) / 6;
-      v += d * (f + 4 * half + next * (k * next - 1)) / 6;
-      if (next <= 0 && u > 0) escape = (j + u / (u - next)) * d;
-      u = next;
+  const STEP = 160;
+  return new Promise(resolve => {
+    let i = 0;
+    function slice() {
+      const end = Math.min(W, i + STEP);
+      for (; i < end; i++) traceColumn(i, W, H, d, k, a, pair);
+      if (i < W) setTimeout(slice, 0);
+      else resolve({ width: W, height: H + 1, data: pair });
     }
-    if (!escape && b > 1) escape = PI - 0.40023 - Math.log(b - 1);
-    const residue = b > 1 ? escape - PI + .84 * Math.log(1 - 1 / b) : 0;
-    for (let j = 0; j <= H; j++) {
-      const index = j * W + i;
-      pair[2 * index] = a[j];
-      pair[2 * index + 1] = residue;
-    }
-  }
-  return { width: W, height: H + 1, data: pair };
+    slice();
+  });
 }
-return { traceGeodesics };
+return { traceGeodesicsAsync };
 })();
 
 // ── js/util.js
@@ -1082,7 +1119,7 @@ const __renderer = (() => {
 // Owns every GPU resource and draws one frame: scene → bloom pyramid → tone mapping.
 
 const { createToolkit } = __gl;
-const { traceGeodesics } = __geodesics;
+const { traceGeodesicsAsync } = __geodesics;
 const { frame } = __camera;
 const { DEG } = __util;
 const { BAKE, EDDIES } = __shaders_textures;
@@ -1090,17 +1127,31 @@ const { SCENE } = __shaders_scene;
 const { BLUR, FINAL } = __shaders_post;
 const BLOOM_LEVELS = 8;
 
-function createRenderer(gl) {
+async function createRenderer(gl, onStatus) {
   const kit = createToolkit(gl);
   const maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  // Phones: a shorter lookup table and a 1024² gas atlas. The shaders sample
+  // both with filtering, so this is resolution, not a different model.
+  // A desktop opening this page keeps the full table.
+  const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
+  const columns = Math.min(phone ? 1280 : 4096, maxTexture);
+  const atlasSize = phone ? 1024 : 2048;
+  const bloomLevels = phone ? 5 : BLOOM_LEVELS;
+
+  // Compile while the CPU integrates. finishProgram blocks only for whatever
+  // is still left when the table is done.
+  const jobs = [SCENE, BLUR, FINAL, BAKE, EDDIES].map(body => kit.beginProgram(body));
+  if (onStatus) onStatus('TRACING');
+  const rays = await traceGeodesicsAsync(columns);
+  if (onStatus) onStatus('LINKING');
+  const [scene, blur, final, bakeProg, eddyProg] = jobs.map(kit.finishProgram);
 
   // Light-path lookup table. 32-bit floats need linear filtering support; phones fall back to 16-bit.
-  const rays = traceGeodesics(Math.min(4096, maxTexture));
   const floatLinear = !!gl.getExtension('OES_texture_float_linear');
   const lut = kit.texture(rays.width, rays.height, floatLinear ? 'rg32f' : 'rg16f', { data: rays.data });
 
-  const { atlas, flow } = bakeTextures(kit);
-  const scene = kit.program(SCENE), blur = kit.program(BLUR), final = kit.program(FINAL);
+  if (onStatus) onStatus('BAKING');
+  const { atlas, flow } = bakeTextures(kit, atlasSize, bakeProg, eddyProg);
 
   let chain = [], samples = 0;   // chain[0] holds the HDR scene, the rest the bloom pyramid
 
@@ -1109,7 +1160,7 @@ function createRenderer(gl) {
     gl.canvas.width = w;
     gl.canvas.height = h;
     chain = [];
-    for (let i = 0; i <= BLOOM_LEVELS; i++) {
+    for (let i = 0; i <= bloomLevels; i++) {
       chain.push(kit.target(w, h));
       w = Math.max(1, w >> 1);
       h = Math.max(1, h >> 1);
@@ -1163,7 +1214,7 @@ function createRenderer(gl) {
 }
 
 // Procedural noise → fractal atlas → swirled flow field. Both are mipmapped.
-function bakeTextures(kit) {
+function bakeTextures(kit, size, bakeProg, eddyProg) {
   let seed = 3841;
   const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
   const noise = kit.texture(256, 256, 'r8', {
@@ -1171,12 +1222,12 @@ function bakeTextures(kit) {
     repeat: true,
   });
 
-  const atlas = kit.target(2048, 2048, 'rgba8', { repeat: true });
-  kit.pass(kit.program(BAKE), atlas, { rng: noise });
+  const atlas = kit.target(size, size, 'rgba8', { repeat: true });
+  kit.pass(bakeProg, atlas, { rng: noise });
   kit.mipmap(atlas);
 
-  const flow = kit.target(2048, 2048, 'rgba8', { repeat: true });
-  kit.pass(kit.program(EDDIES), flow, { gas: atlas, rng: noise });
+  const flow = kit.target(size, size, 'rgba8', { repeat: true });
+  kit.pass(eddyProg, flow, { gas: atlas, rng: noise });
   kit.mipmap(flow);
 
   return { atlas, flow };
@@ -1196,7 +1247,7 @@ const profile = isTouch
   ? {
       pixelBudget: 1.2e6,   // rendered pixels per frame
       maxEdge: 2048,        // longest side of the render target
-      startScale: 0.55,     // fraction of devicePixelRatio to start with
+      startScale: 0.42,     // fraction of devicePixelRatio to start with; quality climbs if the phone keeps up
       minScale: 0.25,
       slowFps: 24,          // below this for 2 s: lower the resolution
       fastFps: 45,          // above this for 4 s: raise it
@@ -1877,13 +1928,14 @@ const { profile, toggleFullscreen } = __device;
 const { clamp } = __util;
 const SETTLE_FRAMES = 18;   // extra accumulation frames after everything stops
 
-function start() {
+async function start() {
   const canvas = document.getElementById('sky');
   const loading = document.getElementById('loading');
 
   let renderer;
   try {
-    renderer = createRenderer(createContext(canvas));
+    const gl = createContext(canvas);
+    renderer = await createRenderer(gl, message => { loading.textContent = message; });
   } catch (err) {
     console.error(err);
     showError(err.message + ' Try again with an up-to-date Chrome, Edge or Safari.');
@@ -2036,7 +2088,7 @@ function showError(message) {
 window.addEventListener('error', e => showError(e.message || String(e.error)));
 window.addEventListener('unhandledrejection', e => showError(e.reason?.message || String(e.reason)));
 
-// Start after the loading screen has painted: building the light-path table takes a moment on phones.
+// Paint the loading screen first. The light-path table is built in slices after that.
 requestAnimationFrame(() => setTimeout(start, 30));
 return {  };
 })();
